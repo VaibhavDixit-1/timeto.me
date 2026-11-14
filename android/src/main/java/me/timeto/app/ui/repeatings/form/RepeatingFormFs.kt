@@ -28,11 +28,13 @@ import me.timeto.app.ui.shortcuts.ShortcutsPickerFs
 import me.timeto.app.ui.timer.TimerSheet
 import me.timeto.shared.db.ActivityDb
 import me.timeto.shared.db.RepeatingDb
+import me.timeto.shared.db.TaskDb
 import me.timeto.shared.vm.repeatings.form.RepeatingFormVm
 
 @Composable
 fun RepeatingFormFs(
     initRepeatingDb: RepeatingDb?,
+    initTaskDb: TaskDb? = null,
 ) {
 
     val navigationFs = LocalNavigationFs.current
@@ -41,6 +43,7 @@ fun RepeatingFormFs(
     val (vm, state) = rememberVm {
         RepeatingFormVm(
             initRepeatingDb = initRepeatingDb,
+            initTaskDb = initTaskDb,
         )
     }
 
@@ -83,6 +86,16 @@ fun RepeatingFormFs(
             item {
 
                 FormPaddingTop()
+
+                state.linkedTaskName?.let { linkedTaskName ->
+                    FormButton(
+                        title = "Linked task",
+                        isFirst = true,
+                        isLast = true,
+                        note = linkedTaskName,
+                        onClick = {},
+                    )
+                }
 
                 FormInput(
                     initText = state.text,

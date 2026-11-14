@@ -59,8 +59,10 @@ internal fun initKmp(
             IntColumnAdapter,
             IntColumnAdapter,
             IntColumnAdapter,
+            IntColumnAdapter,
         ),
         RepeatingSQAdapter = RepeatingSQ.Adapter(
+            IntColumnAdapter,
             IntColumnAdapter,
             IntColumnAdapter,
             IntColumnAdapter,

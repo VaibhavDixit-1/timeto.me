@@ -72,7 +72,6 @@ object Backup {
             db.kVQueries.deleteAll()
 
             json.mapJsonArray("activities") { ActivityDb.backupable__restore(it) }
-            json.mapJsonArray("intervals") { IntervalDb.backupable__restore(it) }
             json.jsonObject["projects"]?.jsonArray?.forEach { ProjectDb.backupable__restore(it) }
             val folderActivities = json.jsonObject["task_folders"]?.jsonArray.orEmpty()
                 .mapNotNull { folder ->
@@ -94,6 +93,7 @@ object Backup {
                     TaskDb.backupable__restore(task)
                 }
             }
+            json.mapJsonArray("intervals") { IntervalDb.backupable__restore(it) }
             json.mapJsonArray("checklists") { ChecklistDb.backupable__restore(it) }
             json.mapJsonArray("checklist_items") { ChecklistItemDb.backupable__restore(it) }
             json.mapJsonArray("shortcuts") { ShortcutDb.backupable__restore(it) }

@@ -29,6 +29,7 @@ data class RepeatingDb(
     val daytime: Int?,
     val is_important: Int,
     val in_calendar: Int,
+    val task_id: Int? = null,
 ) : Backupable__Item {
 
     companion object : Backupable__Holder {
@@ -51,6 +52,7 @@ data class RepeatingDb(
             daytime: Int?,
             isImportant: Boolean,
             inCalendar: Boolean,
+            taskId: Int? = null,
         ) = dbIo {
             db.transaction {
                 val lastId: Int? = db.repeatingQueries.selectAsc().asList { toDb() }.lastOrNull()?.id
@@ -65,6 +67,7 @@ data class RepeatingDb(
                     daytime = daytime,
                     is_important = isImportant.toInt10(),
                     in_calendar = inCalendar.toInt10(),
+                    task_id = taskId,
                 )
             }
         }
@@ -76,9 +79,16 @@ data class RepeatingDb(
                     .asList { toDb() }
                     .filter { it.getNextDay() <= today }
                     .forEach { repeatingDb ->
+                        val linkedTask = repeatingDb.task_id?.let {
+                            db.taskQueries.selectById(it).executeAsOneOrNull()
+                        }
                         TaskDb.insertWithValidation_transactionRequired(
                             scheduledDate = Cache.todayTaskScheduleUi.scheduledDate,
-                            text = repeatingDb.prepTextForTask(today),
+                            text = repeatingDb.prepTextForTask(
+                                today,
+                                sourceText = linkedTask?.text ?: repeatingDb.text,
+                            ),
+                            projectId = linkedTask?.project_id,
                         )
                         db.repeatingQueries.updateLastDayById(last_day = today, id = repeatingDb.id)
                     }
@@ -102,6 +112,7 @@ data class RepeatingDb(
                 daytime = j.getIntOrNull(5),
                 is_important = j.getInt(6),
                 in_calendar = j.getInt(7),
+                task_id = j.getIntOrNull(8),
             )
         }
     }
@@ -265,7 +276,7 @@ data class RepeatingDb(
         }
     }
 
-    fun prepTextForTask(day: Int): String = text
+    fun prepTextForTask(day: Int, sourceText: String = text): String = sourceText
         .textFeatures()
         .copy(
             fromRepeating = TextFeatures.FromRepeating(
@@ -294,17 +305,24 @@ data class RepeatingDb(
         daytime: Int?,
         isImportant: Boolean,
         inCalendar: Boolean,
+        taskId: Int? = task_id,
     ): Unit = dbIo {
-        db.repeatingQueries.updateById(
-            id = id,
-            text = validateTextEx(text),
-            last_day = last_day,
-            type_id = period.type.id,
-            value_ = period.value,
-            daytime = daytime,
-            is_important = isImportant.toInt10(),
-            in_calendar = inCalendar.toInt10(),
-        )
+        val validatedText = validateTextEx(text)
+        db.transaction {
+            db.repeatingQueries.updateById(
+                id = id,
+                text = validatedText,
+                last_day = last_day,
+                type_id = period.type.id,
+                value_ = period.value,
+                daytime = daytime,
+                is_important = isImportant.toInt10(),
+                in_calendar = inCalendar.toInt10(),
+                task_id = taskId,
+            )
+            if (taskId != null)
+                db.taskQueries.updateTextById(text = validatedText, id = taskId)
+        }
     }
 
     suspend fun delete(): Unit = dbIo {
@@ -317,7 +335,7 @@ data class RepeatingDb(
     override fun backupable__getId(): String = id.toString()
 
     override fun backupable__backup(): JsonElement = listOf(
-        id, text, last_day, type_id, value, daytime, is_important, in_calendar,
+        id, text, last_day, type_id, value, daytime, is_important, in_calendar, task_id,
     ).toJsonArray()
 
     override fun backupable__update(json: JsonElement) {
@@ -331,6 +349,7 @@ data class RepeatingDb(
             daytime = j.getIntOrNull(5),
             is_important = j.getInt(6),
             in_calendar = j.getInt(7),
+            task_id = j.getIntOrNull(8),
         )
     }
 
@@ -529,6 +548,7 @@ private fun RepeatingSQ.toDb() = RepeatingDb(
     id = id, text = text, last_day = last_day,
     type_id = type_id, value = value_, daytime = daytime,
     is_important = is_important, in_calendar = in_calendar,
+    task_id = task_id,
 )
 
 @Throws(UiException::class)

@@ -22,6 +22,8 @@ data class IntervalDb(
     val time: Int,
     val activityId: Int,
     val note: String?,
+    val task_id: Int? = null,
+    val project_id: String? = null,
 ) : Backupable__Item {
 
     companion object : Backupable__Holder {
@@ -117,11 +119,15 @@ data class IntervalDb(
         suspend fun insertWithValidation(
             activityDb: ActivityDb,
             note: String?,
+            taskId: Int? = null,
+            projectId: String? = null,
         ): IntervalDb = dbIo {
             db.transactionWithResult {
                 insertWithValidation__needTransaction(
                     activityDb = activityDb,
                     note = note,
+                    taskId = taskId,
+                    projectId = projectId,
                 )
             }
         }
@@ -129,6 +135,8 @@ data class IntervalDb(
         fun insertWithValidation__needTransaction(
             activityDb: ActivityDb,
             note: String?,
+            taskId: Int? = null,
+            projectId: String? = null,
         ): IntervalDb {
             val time: Int = time()
             val activityId: Int = activityDb.id
@@ -137,6 +145,8 @@ data class IntervalDb(
                 time = time,
                 activityId = activityId,
                 note = note,
+                taskId = taskId,
+                projectId = projectId,
             )
             val id: Int =
                 db.intervalQueries.selectLastInsertRowId().executeAsOne().toInt()
@@ -145,6 +155,8 @@ data class IntervalDb(
                 time = time,
                 activityId = activityId,
                 note = note,
+                task_id = taskId,
+                project_id = projectId,
             )
         }
 
@@ -242,6 +254,8 @@ data class IntervalDb(
                     time = j.getInt(1),
                     activity_id = j.getInt(2),
                     note = j.getStringOrNull(3),
+                    task_id = j.getIntOrNull(4),
+                    project_id = j.getStringOrNull(5),
                 )
             )
         }
@@ -296,6 +310,14 @@ data class IntervalDb(
         db.intervalQueries.updateNoteById(
             id = id,
             note = validateNote(note),
+        )
+    }
+
+    suspend fun updateProject(newProjectId: String?): Unit = dbIo {
+        db.intervalQueries.updateTaskAndProjectById(
+            task_id = task_id,
+            project_id = newProjectId,
+            id = id,
         )
     }
 
@@ -362,7 +384,7 @@ data class IntervalDb(
         id.toString()
 
     override fun backupable__backup(): JsonElement = listOf(
-        id, time, activityId, note,
+        id, time, activityId, note, task_id, project_id,
     ).toJsonArray()
 
     override fun backupable__update(json: JsonElement) {
@@ -372,6 +394,11 @@ data class IntervalDb(
             time = j.getInt(1),
             activityId = j.getInt(2),
             note = j.getStringOrNull(3),
+        )
+        db.intervalQueries.updateTaskAndProjectById(
+            task_id = j.getIntOrNull(4),
+            project_id = j.getStringOrNull(5),
+            id = j.getInt(0),
         )
     }
 
@@ -432,6 +459,8 @@ private fun IntervalSq.toDb() = IntervalDb(
     time = time,
     activityId = activity_id,
     note = note,
+    task_id = task_id,
+    project_id = project_id,
 )
 
 private fun validateNote(note: String): String? =

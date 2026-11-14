@@ -61,6 +61,7 @@ import me.timeto.app.ui.home.HomeScreen__itemHeight
 import me.timeto.app.ui.home.bar.HomeBarTaskFolderButton
 import me.timeto.app.ui.navigation.LocalNavigationFs
 import me.timeto.app.ui.navigation.LocalNavigationLayer
+import me.timeto.app.ui.repeatings.form.RepeatingFormFs
 import me.timeto.app.ui.shortcuts.ShortcutsPickerFs
 import me.timeto.app.ui.symbol.SymbolView
 import me.timeto.app.ui.timer.TimerSheet
@@ -192,6 +193,23 @@ fun TaskFormFs(
                     }
                 },
             )
+
+            if (strategy is TaskFormStrategy.EditTask) {
+                FormButton(
+                    title = "Create repeating task",
+                    isFirst = true,
+                    isLast = true,
+                    withArrow = true,
+                    onClick = {
+                        navigationFs.push {
+                            RepeatingFormFs(
+                                initRepeatingDb = null,
+                                initTaskDb = strategy.taskDb,
+                            )
+                        }
+                    },
+                )
+            }
         }
 
         HStack(

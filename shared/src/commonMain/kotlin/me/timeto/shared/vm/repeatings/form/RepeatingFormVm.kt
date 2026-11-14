@@ -21,10 +21,13 @@ import me.timeto.shared.vm.Vm
 
 class RepeatingFormVm(
     initRepeatingDb: RepeatingDb?,
+    initTaskDb: TaskDb? = null,
 ) : Vm<RepeatingFormVm.State>() {
 
     data class State(
         val initRepeatingDb: RepeatingDb?,
+        val taskId: Int?,
+        val linkedTaskName: String?,
         val title: String,
         val doneText: String,
         val text: String,
@@ -73,10 +76,12 @@ class RepeatingFormVm(
     override val state: MutableStateFlow<State>
 
     init {
-        val tf: TextFeatures = (initRepeatingDb?.text ?: "").textFeatures()
+        val tf: TextFeatures = (initTaskDb?.text ?: initRepeatingDb?.text ?: "").textFeatures()
         state = MutableStateFlow(
             State(
                 initRepeatingDb = initRepeatingDb,
+                taskId = initTaskDb?.id ?: initRepeatingDb?.task_id,
+                linkedTaskName = initTaskDb?.text?.textFeatures()?.textNoFeatures,
                 title = if (initRepeatingDb != null) "Edit Repeating" else "New Repeating",
                 doneText = if (initRepeatingDb != null) "Save" else "Create",
                 text = tf.textNoFeatures,
@@ -171,6 +176,7 @@ class RepeatingFormVm(
                     daytime = daytimeUi.seconds,
                     isImportant = isImportant,
                     inCalendar = state.inCalendar,
+                    taskId = state.taskId,
                 )
                 TaskDb.selectAsc().forEach { taskDb ->
                     val taskTf = taskDb.text.textFeatures()
@@ -192,6 +198,7 @@ class RepeatingFormVm(
                     daytime = daytimeUi.seconds,
                     isImportant = isImportant,
                     inCalendar = state.inCalendar,
+                    taskId = state.taskId,
                 )
 
                 RepeatingDb.syncTodaySafe(DayStartOffsetUtils.getToday())

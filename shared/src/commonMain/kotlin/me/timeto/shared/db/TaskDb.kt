@@ -135,8 +135,9 @@ data class TaskDb(
             IntervalDb.insertWithValidation__needTransaction(
                 activityDb = activityDb,
                 note = text.textFeatures().copy(timerType = tfTimerType).textWithFeatures(),
+                taskId = id,
+                projectId = project_id,
             )
-            db.taskQueries.deleteById(id)
         }
     }
 

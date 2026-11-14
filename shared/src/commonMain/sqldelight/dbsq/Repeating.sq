@@ -8,7 +8,8 @@ CREATE TABLE RepeatingSQ (
     value TEXT NOT NULL,
     daytime INTEGER AS Int, -- Nullable!
     is_important INTEGER AS Int NOT NULL,
-    in_calendar INTEGER AS Int NOT NULL
+    in_calendar INTEGER AS Int NOT NULL,
+    task_id INTEGER AS Int REFERENCES TaskSq(id) ON DELETE SET NULL
 );
 
 --
@@ -24,9 +25,9 @@ ORDER BY id ASC;
 
 insert:
 INSERT INTO RepeatingSQ
-(id, text, last_day, type_id, value, daytime, is_important, in_calendar)
+(id, text, last_day, type_id, value, daytime, is_important, in_calendar, task_id)
 VALUES
-(?, ?, ?, ?, ?, ?, ?, ?);
+(?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 --
 -- Update
@@ -34,7 +35,7 @@ VALUES
 updateById:
 UPDATE RepeatingSQ
 SET text=?, last_day=?, type_id=?, value=?, daytime=?,
-    is_important=?, in_calendar=?
+    is_important=?, in_calendar=?, task_id=?
 WHERE id=?;
 
 updateLastDayById:

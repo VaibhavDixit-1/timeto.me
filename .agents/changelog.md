@@ -50,3 +50,5 @@ demo data, Apple targets. Build passes both flavors. See `removed.md` for full l
 - Added UUID-backed Project storage and backup/restore support in migration 28. SQLDelight interface generation passed; migration verification is blocked by existing syntax in `1.sqm`, and Android assembly is blocked by the missing SDK configured in `local.properties`.
 ## 2026-11-15 — `work` — Item 3
 - Replaced `Task.folder_id` and stored task folders with nullable `scheduled_date` and `project_id`, migrated old Today/Tomorrow dates and custom-folder activity links, and switched task/home/widget forms to computed date buckets. Kept legacy backup restore compatible. SQLDelight interface generation passed; Android assembly remains blocked by the missing SDK configured in `local.properties`.
+## 2026-11-15 — `work` — Item 4
+- Added nullable Task links to Intervals and Repeatings, preserved Tasks when starting Intervals, snapshotted interval projects, and added a task-to-repeating creation path. Backup restore now inserts projects/tasks before linked rows. SQLDelight generation passed; Android assembly remains blocked by the missing SDK configured in `local.properties`.
