@@ -15,7 +15,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -385,7 +384,7 @@ internal fun TagEditSheet(
             }),
             cancelButton = HeaderSheetButton("Cancel", onClick = { navigationLayer.close() }),
         )
-        Column(Modifier.fillMaxWidth().padding(20.dp)) {
+        VStack(Modifier.fillMaxWidth().padding(20.dp)) {
             BasicTextField(
                 value = input,
                 onValueChange = { input = it },

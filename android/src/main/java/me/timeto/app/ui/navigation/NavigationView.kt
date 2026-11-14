@@ -12,9 +12,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import me.timeto.app.ui.ZStack
+import me.timeto.app.ui.c
 
 @Composable
 fun NavigationView(
@@ -79,4 +79,4 @@ fun NavigationView(
 
 ///
 
-private val shadeColor = Color(0x99000000)
+private val shadeColor = c.black.copy(alpha = .6f)
