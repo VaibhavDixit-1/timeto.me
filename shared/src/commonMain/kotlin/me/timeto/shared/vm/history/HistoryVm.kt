@@ -76,6 +76,14 @@ class HistoryVm : Vm<HistoryVm.State>() {
         }
     }
 
+    fun loadFromDay(day: Int) {
+        scopeVm().launch {
+            val lastDay = UnixTime().localDay
+            val daysUi = DaysUiUtils.selectDaysUi(day, lastDay)
+            state.update { it.copy(daysUi = daysUi) }
+        }
+    }
+
     fun moveIntervalToTasks(
         intervalDb: IntervalDb,
         dialogsManager: DialogsManager,
@@ -121,12 +129,12 @@ class HistoryVm : Vm<HistoryVm.State>() {
         private val dayTimeFinish: Int = dayTimeStart + 86_400 - 1
 
         val dayText: String = UnixTime.byLocalDay(unixDay).getStringByComponents(
-            UnixTime.StringComponent.dayOfMonth,
-            UnixTime.StringComponent.space,
-            UnixTime.StringComponent.month,
+            UnixTime.StringComponent.dayOfWeek3,
             UnixTime.StringComponent.comma,
             UnixTime.StringComponent.space,
-            UnixTime.StringComponent.dayOfWeek3,
+            UnixTime.StringComponent.month3,
+            UnixTime.StringComponent.space,
+            UnixTime.StringComponent.dayOfMonth,
         )
 
         val intervalsUi: List<IntervalUi> = intervalsDb.mapIndexed { idx, intervalDb ->

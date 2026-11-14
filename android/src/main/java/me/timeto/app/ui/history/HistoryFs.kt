@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -29,7 +30,6 @@ import me.timeto.app.ui.H_PADDING_HALF
 import me.timeto.app.MainActivity
 import me.timeto.app.ui.ZStack
 import me.timeto.app.ui.c
-import me.timeto.app.limitMin
 import me.timeto.app.ui.rememberVm
 import me.timeto.app.ui.roundedShape
 import me.timeto.app.ui.squircleShape
@@ -38,10 +38,8 @@ import me.timeto.app.ui.history.form.HistoryFormFs
 import me.timeto.app.ui.navigation.LocalNavigationFs
 import me.timeto.shared.vm.history.HistoryVm
 
-private const val barPxSecondsRatio: Int = 60
-
 @Composable
-fun HistoryFs() {
+fun HistoryFs(jumpToDay: Int? = null) {
 
     val mainActivity = LocalActivity.current as MainActivity
     val statusBarHeight: Dp =
@@ -54,6 +52,18 @@ fun HistoryFs() {
 
     val scrollState = rememberLazyListState()
 
+    LaunchedEffect(jumpToDay) {
+        if (jumpToDay != null && state.daysUi.none { it.unixDay == jumpToDay }) vm.loadFromDay(jumpToDay)
+    }
+
+    LaunchedEffect(jumpToDay, state.daysUi) {
+        if (jumpToDay != null && state.daysUi.any { it.unixDay == jumpToDay }) {
+            val newerDays = state.daysUi.reversed().takeWhile { it.unixDay > jumpToDay }
+            val targetIndex = newerDays.sumOf { it.intervalsUi.size + 1 }
+            scrollState.animateScrollToItem(targetIndex)
+        }
+    }
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize(),
@@ -61,7 +71,7 @@ fun HistoryFs() {
         reverseLayout = true,
         contentPadding = PaddingValues(
             top = statusBarHeight,
-            bottom = 56.dp,
+            bottom = 108.dp,
         ),
     ) {
 
@@ -70,8 +80,6 @@ fun HistoryFs() {
             dayUi.intervalsUi.reversed().forEach { intervalUi ->
 
                 item(key = "interval_${dayUi.unixDay}_${intervalUi.intervalDb.id}") {
-
-                    val timeHeight = (intervalUi.secondsForBar / barPxSecondsRatio).dp
 
                     HStack(
                         modifier = Modifier
@@ -90,37 +98,33 @@ fun HistoryFs() {
                         Text(
                             text = intervalUi.timeString,
                             modifier = Modifier
-                                .padding(vertical = 8.dp)
-                                .padding(start = H_PADDING_HALF, end = H_PADDING),
+                                .width(52.dp)
+                                .padding(vertical = 6.dp)
+                                .padding(start = H_PADDING_HALF),
                             color = if (intervalUi.isStartsPrevDay) c.transparent else c.text,
                             fontWeight = FontWeight.Medium,
+                            textAlign = TextAlign.Center,
                         )
 
                         ZStack(
                             modifier = Modifier
-                                .padding(vertical = 8.dp)
-                                .width(10.dp)
-                                .height(10.dp.limitMin(timeHeight))
-                                .align(Alignment.CenterVertically)
-                                .clip(roundedShape)
-                                .background(intervalUi.color.toColor())
-                        )
-
-                        Text(
-                            text = intervalUi.text,
-                            modifier = Modifier
-                                .padding(start = H_PADDING)
+                                .padding(vertical = 3.dp)
                                 .weight(1f)
-                                .padding(vertical = 8.dp),
-                            color = c.text,
-                            fontWeight = FontWeight.Medium,
-                        )
+                                .clip(squircleShape)
+                                .background(intervalUi.color.toColor().copy(alpha = .22f)),
+                        ) {
+                            Text(
+                                text = intervalUi.text,
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = H_PADDING, vertical = 4.dp),
+                                color = c.text,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 2,
+                            )
+                        }
 
                         Text(
                             text = intervalUi.periodString,
-                            modifier = Modifier
-                                .padding(horizontal = H_PADDING)
-                                .padding(vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = H_PADDING).padding(vertical = 6.dp),
                             color = c.secondaryText,
                             fontWeight = FontWeight.Light,
                         )
@@ -139,16 +143,7 @@ fun HistoryFs() {
                         .padding(vertical = 16.dp),
                     horizontalArrangement = Arrangement.Center,
                 ) {
-                    Text(
-                        text = dayUi.dayText,
-                        modifier = Modifier
-                            .clip(roundedShape)
-                            .background(c.blue)
-                            .padding(horizontal = 8.dp)
-                            .padding(vertical = 8.dp),
-                        color = c.text,
-                        fontSize = 14.sp,
-                    )
+                    Text(text = dayUi.dayText, color = c.secondaryText, fontSize = 14.sp)
 
                     LaunchedEffect(Unit) {
                         if (state.daysUi.first() == dayUi) {

@@ -89,8 +89,8 @@ fun MainTabsView(
         HStack {
 
             TabButton(
-                icon = R.drawable.sf_chart_pie_medium_thin,
-                contentDescription = "Timer",
+                icon = R.drawable.chart_pie_slice_duotone,
+                contentDescription = "Stats",
                 isSelected = tab == MainTabEnum.activities,
                 onTouch = {
                     onTabChanged(

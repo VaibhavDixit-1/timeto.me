@@ -25,9 +25,12 @@ class SummaryVm : Vm<SummaryVm.State>() {
             // Single Day
             if (pickerTimeStart.localDay == pickerTimeFinish.localDay)
                 return@run pickerTimeStart.getStringByComponents(
-                    UnixTime.StringComponent.dayOfMonth,
+                    UnixTime.StringComponent.dayOfWeek3,
+                    UnixTime.StringComponent.comma,
                     UnixTime.StringComponent.space,
                     UnixTime.StringComponent.month3,
+                    UnixTime.StringComponent.space,
+                    UnixTime.StringComponent.dayOfMonth,
                 )
             // Inside Month
             val startMonth: Int = pickerTimeStart.month()
@@ -58,10 +61,12 @@ class SummaryVm : Vm<SummaryVm.State>() {
             val now = UnixTime()
             val yesterday = now.inDays(-1)
             listOf(
-                PeriodHintUi(this, "Today", now, now),
-                PeriodHintUi(this, "Yesterday", yesterday, yesterday),
-                PeriodHintUi(this, "7d", yesterday.inDays(-6), yesterday),
-                PeriodHintUi(this, "30d", yesterday.inDays(-29), yesterday),
+                PeriodHintUi(this, "t", now, now),
+                PeriodHintUi(this, "y", yesterday, yesterday),
+                PeriodHintUi(this, "w", periodWeekStart(now), now),
+                PeriodHintUi(this, "M", now.copy(time = now.lastUnixDayOfMonth().time).inDays(-now.dayOfMonth() + 1), now),
+                PeriodHintUi(this, "Y", now.inDays(-periodDaysSinceYearStart(now)), now),
+                PeriodHintUi(this, "A", Cache.firstIntervalDb.unixTime(), now),
             )
         }
 
@@ -225,6 +230,15 @@ private fun prepActivitiesUi(
     }
 
     return allActivitiesUi.filter { it.activityDb.parent_id == null }
+}
+
+private fun periodWeekStart(now: UnixTime): UnixTime = now.inDays(-((now.dayOfWeek() + 1) % 7))
+
+private fun periodDaysSinceYearStart(now: UnixTime): Int {
+    val year = now.year()
+    val leap = year % 400 == 0 || year % 4 == 0 && year % 100 != 0
+    val monthLengths = listOf(31, if (leap) 29 else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+    return monthLengths.take(now.month() - 1).sum() + now.dayOfMonth() - 1
 }
 
 private fun <T> MutableMap<T, Int>.incOrSet(key: T, value: Int) {

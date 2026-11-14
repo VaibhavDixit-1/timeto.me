@@ -3,169 +3,139 @@ package me.timeto.app.ui.activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.material.Icon
 import androidx.compose.material.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.timeto.app.ui.HStack
-import me.timeto.app.ui.c
-import me.timeto.app.ui.Screen
-import me.timeto.app.ui.ZStack
+import androidx.activity.compose.LocalActivity
+import androidx.compose.runtime.collectAsState
+import me.timeto.app.MainActivity
+import me.timeto.app.R
+import me.timeto.app.ui.*
 import me.timeto.app.ui.history.HistoryFs
 import me.timeto.app.ui.navigation.LocalNavigationFs
-import me.timeto.app.ui.onePx
-import me.timeto.app.ui.summary.SummaryFs
-import me.timeto.app.ui.rememberVm
-import me.timeto.app.ui.squircleShape
 import me.timeto.app.ui.summary.SummaryCalendarFs
+import me.timeto.app.ui.summary.SummaryChartView
+import me.timeto.app.ui.summary.SummaryFs
+import me.timeto.app.ui.summary.SummaryGraphView
 import me.timeto.shared.vm.summary.SummaryVm
 
-@Composable
-fun ActivityScreen(
-    onClose: () -> Unit,
-) {
-
-    BackHandler {
-        onClose()
-    }
-
-    val (summaryVm, summaryState) = rememberVm {
-        SummaryVm()
-    }
-
-    val isListOrSummary = remember {
-        mutableStateOf(true)
-    }
-
-    Screen {
-        ZStack {
-            HistoryFs()
-            if (!isListOrSummary.value) {
-                SummaryFs(
-                    vm = summaryVm,
-                    state = summaryState,
-                )
-            }
-            BottomMenu(
-                summaryVm = summaryVm,
-                summaryState = summaryState,
-                isListOrSummary = isListOrSummary,
-            )
-        }
-    }
+private enum class StatsView(val icon: Int, val title: String) {
+    History(R.drawable.sf_calendar_medium_regular, "History"),
+    Timeline(R.drawable.ph_clock_thin, "Timeline"),
+    Graph(R.drawable.sf_chart_pie_medium_thin, "Graph"),
+    Donut(R.drawable.chart_pie_slice_duotone, "Donut"),
 }
 
-///
-
-private val bgBottomMenu = c.black.copy(alpha = .8f)
-
 @Composable
-private fun BoxScope.BottomMenu(
-    summaryVm: SummaryVm,
-    summaryState: SummaryVm.State,
-    isListOrSummary: MutableState<Boolean>,
-) {
+fun ActivityScreen(onClose: () -> Unit) {
+    BackHandler { onClose() }
+    val (summaryVm, summaryState) = rememberVm { SummaryVm() }
+    val mainActivity = LocalActivity.current as MainActivity
+    val statusBarHeight = mainActivity.statusBarHeightFlow.collectAsState().value
+    var view by remember { mutableStateOf(StatsView.History) }
+    var lockedPeriod by remember { mutableStateOf<String?>(null) }
     val navigationFs = LocalNavigationFs.current
 
-    HStack(
-        modifier = Modifier
-            .padding(bottom = 8.dp)
-            .align(Alignment.BottomCenter)
-            .height(42.dp)
-            .clip(squircleShape)
-            .background(bgBottomMenu),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-
-        MenuButton(
-            text = "List",
-            isSelected = isListOrSummary.value,
-            onTap = {
-                isListOrSummary.value = true
-                summaryVm.setPeriodToday()
-            },
-        )
-
-        MenuSeparator()
-
-        summaryState.periodHints.forEach { periodHintUi ->
-            MenuButton(
-                text = periodHintUi.title,
-                isSelected = !isListOrSummary.value && periodHintUi.isActive,
-            ) {
-                isListOrSummary.value = false
-                summaryVm.setPeriod(
-                    pickerTimeStart = periodHintUi.pickerTimeStart,
-                    pickerTimeFinish = periodHintUi.pickerTimeFinish,
-                )
+    Screen {
+        ZStack(Modifier.fillMaxSize()) {
+            when (view) {
+                StatsView.History -> HistoryFs(jumpToDay = summaryState.pickerTimeStart.localDay)
+                StatsView.Timeline -> SummaryFs(summaryVm, summaryState)
+                StatsView.Graph -> SummaryGraphView(summaryState.activitiesUi, statusBarHeight)
+                StatsView.Donut -> SummaryChartView(summaryState.activitiesUi, statusBarHeight, 108.dp)
             }
-        }
 
-        MenuSeparator()
-
-        MenuButton(
-            text = summaryState.dateTitle,
-            isSelected = summaryState.isCustomPeriodSelected,
-            onTap = {
-                navigationFs.push {
-                    SummaryCalendarFs(
-                        selectedStartTime = summaryState.pickerTimeStart,
-                        selectedFinishTime = summaryState.pickerTimeFinish,
-                        onSelected = { timeStart, timeFinish ->
-                            summaryVm.setPeriod(
-                                pickerTimeStart = timeStart,
-                                pickerTimeFinish = timeFinish,
-                            )
-                            isListOrSummary.value = false
+            VStack(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                    .background(c.black.copy(alpha = .82f)).navigationBarsPadding(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                if (view == StatsView.History) {
+                    ZStack(
+                        modifier = Modifier.fillMaxWidth().height(44.dp).clickable {
+                            navigationFs.push {
+                                SummaryCalendarFs(summaryState.pickerTimeStart, summaryState.pickerTimeFinish) { start, finish ->
+                                    summaryVm.setPeriod(start, finish)
+                                }
+                            }
+                        },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = summaryState.dateTitle,
+                            color = c.secondaryText,
+                            fontSize = 13.sp,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        )
+                    }
+                } else {
+                    HStack(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+                        summaryState.periodHints.forEach { hint ->
+                            val isLocked = lockedPeriod == hint.title
+                            val active = summaryState.pickerTimeStart.localDay == hint.pickerTimeStart.localDay &&
+                                summaryState.pickerTimeFinish.localDay == hint.pickerTimeFinish.localDay
+                            ZStack(
+                                modifier = Modifier.weight(1f).fillMaxHeight().pointerInput(hint.title, lockedPeriod, active) {
+                                    detectTapGestures(
+                                        onTap = { if (lockedPeriod == null || isLocked) summaryVm.setPeriod(hint.pickerTimeStart, hint.pickerTimeFinish) },
+                                        onDoubleTap = {
+                                            lockedPeriod = if (isLocked) null else hint.title
+                                            if (!isLocked) summaryVm.setPeriod(hint.pickerTimeStart, hint.pickerTimeFinish)
+                                        },
+                                    )
+                                },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = hint.title + if (isLocked) " •" else "",
+                                    color = if (active) c.text else c.secondaryText,
+                                    fontSize = 14.sp,
+                                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                                )
+                            }
                         }
-                    )
+                        ZStack(
+                            modifier = Modifier.weight(1f).fillMaxHeight().clickable {
+                                if (lockedPeriod == null) navigationFs.push {
+                                    SummaryCalendarFs(summaryState.pickerTimeStart, summaryState.pickerTimeFinish) { start, finish ->
+                                        summaryVm.setPeriod(start, finish)
+                                    }
+                                }
+                            },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                "…",
+                                color = if (summaryState.isCustomPeriodSelected) c.text else c.secondaryText,
+                                fontSize = 14.sp,
+                            )
+                        }
+                    }
+                }
+                HStack(Modifier.fillMaxWidth().height(48.dp)) {
+                    StatsView.values().forEach { item ->
+                        ZStack(
+                            modifier = Modifier.weight(1f).fillMaxHeight().clickable { view = item },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                painter = painterResource(item.icon), contentDescription = item.title,
+                                tint = if (view == item) c.blue else c.secondaryText,
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
+                    }
                 }
             }
-        )
+        }
     }
-}
-
-@Composable
-private fun MenuButton(
-    text: String,
-    isSelected: Boolean,
-    onTap: () -> Unit,
-) {
-    Text(
-        text = text,
-        modifier = Modifier
-            .clip(squircleShape)
-            .clickable {
-                onTap()
-            }
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        fontSize = 14.sp,
-        color = if (isSelected) c.text else c.secondaryText,
-        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-    )
-}
-
-@Composable
-private fun MenuSeparator() {
-    ZStack(
-        modifier = Modifier
-            .padding(horizontal = 8.dp)
-            .width(onePx)
-            .height(16.dp)
-            .background(c.secondaryText),
-    )
 }

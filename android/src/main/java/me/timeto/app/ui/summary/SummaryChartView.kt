@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import me.timeto.app.toColor
 import me.timeto.app.ui.Screen
@@ -32,6 +33,8 @@ import me.timeto.shared.vm.summary.SummaryChartVm
 @Composable
 fun SummaryChartView(
     activitiesUi: List<SummaryVm.ActivityUi>,
+    topInset: Dp = 0.dp,
+    bottomInset: Dp = 0.dp,
 ) {
 
     val (_, state) = rememberVm(activitiesUi) {
@@ -42,7 +45,7 @@ fun SummaryChartView(
         mutableStateOf(null)
     }
 
-    Screen {
+    Screen(modifier = Modifier.padding(top = topInset, bottom = bottomInset)) {
 
         Box(
             modifier = Modifier

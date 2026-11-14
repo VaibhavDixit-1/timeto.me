@@ -76,3 +76,9 @@ demo data, Apple targets. Build passes both flavors. See `removed.md` for full l
 
 ## 2026-11-15 — `work` — Item 5
 - Finished the UI token and control pass: precision, timer hint, and remove chips use filled token surfaces with padded hit targets; History's timestamp wheel now uses the shared 1/5/10/30 precision row; slider precision changes snap and persist immediately; tag Save is bottom-right. `:android:assembleDebug --offline` passed.
+
+## 2026-11-15 — `work` — Stats views
+- Added icon-only History, Timeline, Graph, and Donut view controls, compact t/y/w/M/Y/A range controls with double-tap period locking, the duotone pie icon, and translucent history entry bars. Updated date headings and added date-picker navigation into the history list. The initial build attempt was blocked by Gradle cache permissions; a subsequent offline assemble succeeded.
+
+## 2026-11-15 — `work` — Stats layout follow-up
+- Centered and aligned history timestamps, reduced row height, reserved space for the bottom controls, expanded tab/filter touch targets, and repaired single tap handling. Recorded the touch-target layout rule in `ui.md`.

@@ -60,7 +60,7 @@ fun SummaryFs(
                 ZStack(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(end = 12.dp, bottom = 56.dp),
+                        .padding(end = 12.dp, bottom = 108.dp),
                 ) {
 
                     //
@@ -169,10 +169,7 @@ fun SummaryFs(
                         ActivityView(activityUi)
                     }
 
-                    ZStack(
-                        modifier = Modifier
-                            .height(56.dp),
-                    )
+                    ZStack(modifier = Modifier.height(108.dp))
                 }
             }
 
