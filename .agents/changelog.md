@@ -70,3 +70,6 @@ demo data, Apple targets. Build passes both flavors. See `removed.md` for full l
 
 ## 2026-11-15 — `work` — Item 3
 - Anchored picker/editor controls and primary actions to the lower right across daytime/time sheets, project/checklist/shortcut pickers, and the repeating form. Kept the task form's full-width text entry and existing lower-right Save. `:android:assembleDebug --offline` passed.
+
+## 2026-11-15 — `work` — Item 4
+- Audited FormButton, FormButtonView, FormSwitch, FormInput, and FormItemView grouping flags across the UI. Fixed the history form's Timer row, which was incorrectly rounded as a one-item group inside a multi-row group. `:android:assembleDebug --offline` passed.

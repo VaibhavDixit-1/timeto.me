@@ -139,8 +139,8 @@ fun HistoryFormFs(
                 )
 
                 FormItemView(
-                    isFirst = true,
-                    isLast = true,
+                    isFirst = false,
+                    isLast = false,
                     modifier = Modifier,
                     content = {
                         VStack(
