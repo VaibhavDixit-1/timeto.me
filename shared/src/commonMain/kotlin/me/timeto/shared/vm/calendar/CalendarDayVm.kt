@@ -8,6 +8,8 @@ import me.timeto.shared.Cache
 import me.timeto.shared.UnixTime
 import me.timeto.shared.db.EventDb
 import me.timeto.shared.db.RepeatingDb
+import me.timeto.shared.db.TaskDb
+import me.timeto.shared.db.IntervalDb
 import me.timeto.shared.vm.Vm
 import me.timeto.shared.vm.repeatings.list.RepeatingsListVm
 
@@ -18,6 +20,8 @@ class CalendarDayVm(
     data class State(
         val initTime: Int,
         val itemsUi: List<ItemUi>,
+        val tasks: List<TaskDb>,
+        val intervals: List<IntervalDb>,
         val inNote: String,
     ) {
         val newEventText = "New Event"
@@ -27,6 +31,8 @@ class CalendarDayVm(
         State(
             initTime = UnixTime.byLocalDay(unixDay).time + (12 * 3_600),
             itemsUi = buildItemsUi(unixDay, Cache.eventsDb, Cache.repeatingsDb),
+            tasks = Cache.tasksDb.filter { it.scheduled_date == unixDay },
+            intervals = emptyList(),
             inNote = run {
                 val today = UnixTime().localDay
                 val diff = unixDay - today
@@ -49,9 +55,18 @@ class CalendarDayVm(
         combine(
             EventDb.selectAscByTimeFlow(),
             RepeatingDb.selectAscFlow(),
-        ) { eventsDb, repeatingsDb ->
+            TaskDb.selectAscFlow(),
+            IntervalDb.selectBetweenTimeDescFlow(
+                UnixTime.byLocalDay(unixDay).localDayStartTime(),
+                UnixTime.byLocalDay(unixDay + 1).localDayStartTime() - 1,
+            ),
+        ) { eventsDb, repeatingsDb, tasks, intervals ->
             state.update {
-                it.copy(itemsUi = buildItemsUi(unixDay, eventsDb, repeatingsDb))
+                it.copy(
+                    itemsUi = buildItemsUi(unixDay, eventsDb, repeatingsDb),
+                    tasks = tasks.filter { task -> task.scheduled_date == unixDay },
+                    intervals = intervals,
+                )
             }
         }.launchIn(scopeVm)
     }

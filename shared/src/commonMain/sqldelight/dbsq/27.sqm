@@ -1,0 +1,3 @@
+import kotlin.Int;
+
+ALTER TABLE TaskSq ADD scheduled_date INTEGER AS Int;

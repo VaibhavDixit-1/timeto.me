@@ -12,6 +12,7 @@ import me.timeto.shared.launchExIo
 import me.timeto.shared.backups.Backupable__Holder
 import me.timeto.shared.backups.Backupable__Item
 import me.timeto.shared.getInt
+import me.timeto.shared.getIntOrNull
 import me.timeto.shared.getString
 import me.timeto.shared.time
 import me.timeto.shared.toJsonArray
@@ -24,6 +25,7 @@ data class TaskDb(
     val id: Int,
     val folder_id: Int,
     val text: String,
+    val scheduled_date: Int? = null,
 ) : Backupable__Item {
 
     companion object : Backupable__Holder {
@@ -66,6 +68,7 @@ data class TaskDb(
                 id = newId,
                 folder_id = folder.id,
                 text = validateText(text),
+                scheduled_date = null,
             )
             return newId
         }
@@ -106,6 +109,7 @@ data class TaskDb(
                 id = j.getInt(0),
                 folder_id = j.getInt(1),
                 text = j.getString(2),
+                scheduled_date = j.getOrNull(3)?.let { j.getIntOrNull(3) },
             )
         }
     }
@@ -174,6 +178,13 @@ data class TaskDb(
         )
     }
 
+    suspend fun updateScheduledDate(newDate: Int?): Unit = dbIo {
+        db.taskQueries.updateScheduledDateById(
+            id = id,
+            scheduled_date = newDate,
+        )
+    }
+
     suspend fun updateFolder(
         taskFolderDb: TaskFolderDb,
         updateFolderActivity: Boolean,
@@ -214,7 +225,7 @@ data class TaskDb(
         id.toString()
 
     override fun backupable__backup(): JsonElement = listOf(
-        id, folder_id, text,
+        id, folder_id, text, scheduled_date,
     ).toJsonArray()
 
     override fun backupable__update(json: JsonElement) {
@@ -223,6 +234,7 @@ data class TaskDb(
             id = j.getInt(0),
             folder_id = j.getInt(1),
             text = j.getString(2),
+            scheduled_date = j.getOrNull(3)?.let { j.getIntOrNull(3) },
         )
     }
 
@@ -235,4 +247,5 @@ private fun TaskSq.toDb() = TaskDb(
     id = id,
     folder_id = folder_id,
     text = text,
+    scheduled_date = scheduled_date,
 )

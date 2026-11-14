@@ -1,5 +1,15 @@
 .idea/
 .DS_Store
+/.codex/
+/.aws/
+/.fleet/
+/.vscode/
+*.iml
+*.apk
+*.aab
+/captures/
+/.cxx/
+/.externalNativeBuild/
 
 /.gradle/
 /build/
@@ -9,8 +19,6 @@
 /shared/build/
 
 /android/build/
-/android/base/release/
-/android/fdroid/release/
 
 AGENTS.md
 .agents/

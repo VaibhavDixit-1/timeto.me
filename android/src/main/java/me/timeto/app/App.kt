@@ -18,7 +18,6 @@ class App : Application() {
             application = this,
             build = BuildConfig.VERSION_CODE,
             version = BuildConfig.VERSION_NAME,
-            flavor = BuildConfig.FLAVOR,
         )
     }
 }

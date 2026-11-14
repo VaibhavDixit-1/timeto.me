@@ -25,23 +25,6 @@ android {
         }
     }
 
-    flavorDimensions += "type"
-    productFlavors {
-        create("base") {
-            dimension = "type"
-        }
-        create("fdroid") {
-            dimension = "type"
-        }
-    }
-
-    applicationVariants.all {
-        outputs.all {
-            this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
-            outputFileName = "$name.apk"
-        }
-    }
-
     // https://github.com/Medvedev91/timeto.me/issues/84
     dependenciesInfo {
         includeInApk = false

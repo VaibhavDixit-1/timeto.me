@@ -2,10 +2,13 @@ package me.timeto.app.ui.history.form
 
 import android.widget.NumberPicker
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -131,6 +134,38 @@ fun HistoryFormFs(
                                 vm.setActivity(newActivity.item)
                             },
                         )
+                    },
+                )
+
+                FormItemView(
+                    isFirst = true,
+                    isLast = true,
+                    modifier = Modifier,
+                    content = {
+                        androidx.compose.foundation.layout.Column(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = H_PADDING_HALF, vertical = 12.dp),
+                        ) {
+                            Text("Timer", color = c.secondaryText)
+                            Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                listOf("Stopwatch", "Countdown").forEach { option ->
+                                    Text(
+                                        option,
+                                        modifier = Modifier.weight(1f).clickable {
+                                            val duration = state.timerRaw.takeIf { it > 0 } ?: 25 * 60
+                                            vm.setTimerRaw(if (option == "Countdown") duration else 0)
+                                        }.padding(vertical = 10.dp),
+                                        color = if ((option == "Countdown") == (state.timerRaw > 0)) c.blue else c.secondaryText,
+                                    )
+                                }
+                            }
+                            if (state.timerRaw > 0) {
+                                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                    Text("−5 min", modifier = Modifier.clickable { vm.setTimerRaw(state.timerRaw - 300) }.padding(10.dp), color = c.secondaryText)
+                                    Text("${state.timerRaw / 60} min", modifier = Modifier.weight(1f), color = c.text, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                                    Text("+5 min", modifier = Modifier.clickable { vm.setTimerRaw(state.timerRaw + 300) }.padding(10.dp), color = c.secondaryText)
+                                }
+                            }
+                        }
                     },
                 )
 

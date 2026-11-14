@@ -10,7 +10,7 @@ fun initKmpAndroid(
     application: Application,
     build: Int,
     version: String,
-    flavor: String,
+    flavor: String? = null,
 ) {
     androidApplication = application
 

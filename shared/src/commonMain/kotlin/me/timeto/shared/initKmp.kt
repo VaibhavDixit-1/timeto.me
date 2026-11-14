@@ -79,6 +79,7 @@ internal fun initKmp(
         TaskSqAdapter = TaskSq.Adapter(
             IntColumnAdapter,
             IntColumnAdapter,
+            IntColumnAdapter,
         ),
         NoteSqAdapter = NoteSq.Adapter(
             IntColumnAdapter,

@@ -26,9 +26,12 @@ import me.timeto.app.ui.Divider
 import me.timeto.app.ui.SpacerW1
 import me.timeto.app.ui.calendar.list.CalendarListItemView
 import me.timeto.app.ui.events.EventFormFs
+import me.timeto.app.ui.history.form.HistoryFormFs
 import me.timeto.app.ui.navigation.LocalNavigationFs
 import me.timeto.app.ui.repeatings.list.RepeatingsListItemView
 import me.timeto.shared.vm.calendar.CalendarDayVm
+import me.timeto.shared.UnixTime.StringComponent
+import me.timeto.shared.textFeatures
 
 @Composable
 fun CalendarDayView(
@@ -47,7 +50,7 @@ fun CalendarDayView(
         modifier = Modifier
             // Ignore swipe to action overflow
             .clipToBounds()
-            .background(c.fg),
+            .background(c.fg, me.timeto.app.ui.squircleShape),
     ) {
 
         Divider(color = c.blue)
@@ -62,7 +65,8 @@ fun CalendarDayView(
             Text(
                 text = state.inNote,
                 color = c.white,
-                fontSize = 14.sp,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
             )
 
             SpacerW1()
@@ -88,6 +92,39 @@ fun CalendarDayView(
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
             )
+        }
+
+        state.tasks.forEach { task ->
+            HStack(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = H_PADDING_HALF, vertical = 4.dp)
+                    .background(c.gray5, roundedShape).padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("○", color = c.blue, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                Text(task.text, modifier = Modifier.padding(start = 10.dp), color = c.text, fontSize = 14.sp, maxLines = 2)
+            }
+        }
+
+        state.intervals.forEach { interval ->
+            HStack(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = H_PADDING_HALF, vertical = 3.dp)
+                    .background(c.gray5, roundedShape)
+                    .clickable {
+                        navigationFs.push {
+                            HistoryFormFs(initIntervalDb = interval, withNoteAutoFocus = false)
+                        }
+                    }.padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(interval.unixTime().getStringByComponents(StringComponent.hhmm24), color = c.blue, fontSize = 12.sp)
+                Text(
+                    text = "${interval.selectActivityDbCached().name.textFeatures().textNoFeatures} · ${(interval.note ?: "").textFeatures().textNoFeatures.ifBlank { "No note" }}",
+                    modifier = Modifier.padding(start = 10.dp),
+                    color = c.text,
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                )
+            }
         }
 
         state.itemsUi.forEachIndexed { idx, itemUi ->

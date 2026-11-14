@@ -24,6 +24,7 @@ class HistoryFormVm(
         val initIntervalDb: IntervalDb,
         val activityDb: ActivityDb,
         val time: Int,
+        val timerRaw: Int,
         val activitiesUi: List<ActivityUi>,
         val timerItemsUi: List<TimerItemUi>,
     ) {
@@ -45,6 +46,7 @@ class HistoryFormVm(
             initIntervalDb = initIntervalDb,
             activityDb = initIntervalDb.selectActivityDbCached(),
             time = initTime,
+            timerRaw = (initIntervalDb.note ?: "").textFeatures().timerType?.rawValue ?: 0,
             activitiesUi = Cache.activitiesDb.map { ActivityUi(it) },
             timerItemsUi = makeTimerItemsUi(selectedTime = initTime),
         )
@@ -58,6 +60,10 @@ class HistoryFormVm(
         state.update { it.copy(time = newTime) }
     }
 
+    fun setTimerRaw(newTimerRaw: Int) {
+        state.update { it.copy(timerRaw = newTimerRaw.coerceAtMost(86_400).coerceAtLeast(-86_400)) }
+    }
+
     fun save(
         note: String,
         dialogsManager: DialogsManager,
@@ -69,7 +75,10 @@ class HistoryFormVm(
         val intervalDb: IntervalDb =
             state.initIntervalDb
         val noteTf: TextFeatures =
-            (intervalDb.note ?: "").textFeatures().copy(textNoFeatures = note)
+            (intervalDb.note ?: "").textFeatures().copy(
+                textNoFeatures = note,
+                timerType = TextFeatures.TimerType.build(state.timerRaw),
+            )
         launchExIo {
             try {
                 intervalDb.updateEx(
