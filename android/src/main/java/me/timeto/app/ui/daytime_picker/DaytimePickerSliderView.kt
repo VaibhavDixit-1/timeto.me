@@ -96,7 +96,11 @@ fun DaytimePickerSliderView(
 
         MinutePrecisionRow(
             precision = minutePrecision.intValue,
-            onPrecisionChange = { minutePrecision.intValue = it },
+            onPrecisionChange = { precision ->
+                minutePrecision.intValue = precision
+                val roundedMinute = (0 until 60 step precision).minBy { kotlin.math.abs(it - daytimeUi.minute) }
+                onChange(daytimeUi.copy(minute = roundedMinute))
+            },
             modifier = Modifier.align(Alignment.End).padding(top = 8.dp),
         )
     }

@@ -1,6 +1,7 @@
 package me.timeto.app.ui.daytime_picker
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -9,11 +10,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import me.timeto.app.ui.VStack
 import me.timeto.app.ui.ZStack
 import me.timeto.app.ui.c
 import me.timeto.app.ui.Screen
+import me.timeto.app.ui.roundedShape
 import me.timeto.app.ui.header.sheet.HeaderSheet
 import me.timeto.app.ui.header.sheet.HeaderSheetButton
 import me.timeto.app.ui.footer.BottomRightActionRow
@@ -83,8 +86,10 @@ fun DaytimePickerSheet(
                 androidx.compose.material.Text(
                     text = "Remove",
                     modifier = Modifier.align(Alignment.Start).padding(start = 16.dp, top = 8.dp)
-                        .clickable { onRemove(); navigationLayer.close() }
-                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                        .clip(roundedShape)
+                        .background(c.homeFg)
+                        .padding(horizontal = 12.dp, vertical = 7.dp)
+                        .clickable { onRemove(); navigationLayer.close() },
                     color = c.red,
                 )
             }

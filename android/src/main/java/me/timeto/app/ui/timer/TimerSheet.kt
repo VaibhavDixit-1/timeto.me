@@ -107,7 +107,7 @@ fun TimerSheet(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
                     .padding(bottom = if (hintsUi.isEmpty()) 0.dp else 8.dp),
-                horizontalArrangement = Arrangement.End,
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             ) {
                 hintsUi.forEach { hintUi ->
                     Text(
@@ -115,11 +115,11 @@ fun TimerSheet(
                         modifier = Modifier
                             .clip(roundedShape)
                             .background(c.homeFg)
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
                             .clickable {
                                 onDone(hintUi.timer)
                                 navigationLayer.close()
-                            }
-                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                            },
                         fontWeight = FontWeight.SemiBold,
                         color = c.blue,
                     )

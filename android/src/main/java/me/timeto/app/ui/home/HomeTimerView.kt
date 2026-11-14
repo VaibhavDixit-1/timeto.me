@@ -54,6 +54,7 @@ import me.timeto.app.ui.c
 import me.timeto.app.ui.squircleShape
 import me.timeto.app.ui.roundedShape
 import me.timeto.app.ui.Screen
+import me.timeto.app.ui.footer.BottomRightActionRow
 import me.timeto.app.ui.header.sheet.HeaderSheet
 import me.timeto.app.ui.header.sheet.HeaderSheetButton
 import me.timeto.app.ui.navigation.LocalNavigationLayer
@@ -376,12 +377,6 @@ internal fun TagEditSheet(
     Screen(bgColor = c.fg) {
         HeaderSheet(
             title = if (isAdding) "Add Tag" else "Tags",
-            doneButton = HeaderSheetButton("Save", onClick = {
-                if (!invalid) {
-                    onSave((if (isAdding) initialTags + parsed else parsed).distinct())
-                    navigationLayer.close()
-                }
-            }),
             cancelButton = HeaderSheetButton("Cancel", onClick = { navigationLayer.close() }),
         )
         VStack(Modifier.fillMaxWidth().padding(20.dp)) {
@@ -397,6 +392,16 @@ internal fun TagEditSheet(
             )
             if (invalid) Text("Use lowercase letters, digits, and underscores only", color = c.red)
         }
+        ZStack(Modifier.weight(1f))
+        BottomRightActionRow(
+            text = "Save",
+            onClick = {
+                if (!invalid) {
+                    onSave((if (isAdding) initialTags + parsed else parsed).distinct())
+                    navigationLayer.close()
+                }
+            },
+        )
     }
 }
 

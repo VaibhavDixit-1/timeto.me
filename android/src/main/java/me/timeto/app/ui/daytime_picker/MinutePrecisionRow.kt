@@ -33,8 +33,8 @@ fun MinutePrecisionRow(
                 modifier = Modifier
                     .clip(roundedShape)
                     .background(if (option == precision) c.homeFg else c.fg)
-                    .clickable { onPrecisionChange(option) }
-                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                    .padding(horizontal = 12.dp, vertical = 7.dp)
+                    .clickable { onPrecisionChange(option) },
                 color = if (option == precision) c.text else c.secondaryText,
                 fontWeight = FontWeight.SemiBold,
             )

@@ -46,11 +46,11 @@ fun BottomRightActionButton(
         text = text,
         modifier = Modifier
             .wrapContentWidth()
-            .sizeIn(minHeight = 40.dp)
             .clip(roundedShape)
             .background(c.blue)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .sizeIn(minHeight = 40.dp)
+            .clickable(onClick = onClick),
         color = c.text,
         fontWeight = FontWeight.SemiBold,
     )

@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
@@ -24,6 +25,7 @@ import me.timeto.app.ui.rememberVm
 import me.timeto.app.ui.Screen
 import me.timeto.app.ui.SpacerW1
 import me.timeto.app.ui.HStack
+import me.timeto.app.ui.daytime_picker.MinutePrecisionRow
 import me.timeto.app.ui.VStack
 import me.timeto.app.ui.footer.Footer
 import me.timeto.app.ui.footer.FooterPlainButton
@@ -170,8 +172,11 @@ fun HistoryFormFs(
                     },
                 )
 
-                val timerItemsUi = state.timerItemsUi
-                val formTimeItemIdx: MutableState<Int> = remember {
+                val minutePrecision = remember { mutableIntStateOf(5) }
+                val timerItemsUi = remember(state.initIntervalDb.time, minutePrecision.intValue) {
+                    HistoryFormVm.makeTimerItemsUi(state.initIntervalDb.time, minutePrecision.intValue)
+                }
+                val formTimeItemIdx: MutableState<Int> = remember(timerItemsUi) {
                     mutableStateOf(timerItemsUi.indexOfFirst { it.time == state.time })
                 }
 
@@ -185,24 +190,37 @@ fun HistoryFormFs(
                     isLast = true,
                     modifier = Modifier,
                     content = {
-                        AndroidView(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 80.dp),
-                            factory = { context ->
-                                NumberPicker(context).apply {
-                                    setOnValueChangedListener { _, _, new ->
-                                        formTimeItemIdx.value = new
+                        VStack {
+                            AndroidView(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 80.dp),
+                                factory = { context ->
+                                    NumberPicker(context).apply {
+                                        setOnValueChangedListener { _, _, new -> formTimeItemIdx.value = new }
+                                        displayedValues = timerItemsUi.map { it.title }.toTypedArray()
+                                        textSize = dpToPx(18f).toFloat()
+                                        wrapSelectorWheel = false
+                                        minValue = 0
+                                        maxValue = timerItemsUi.size - 1
+                                        value = formTimeItemIdx.value
                                     }
-                                    displayedValues = timerItemsUi.map { it.title }.toTypedArray()
-                                    textSize = dpToPx(18f).toFloat()
-                                    wrapSelectorWheel = false
-                                    minValue = 0
-                                    maxValue = timerItemsUi.size - 1
-                                    value = formTimeItemIdx.value // Set last
-                                }
-                            }
-                        )
+                                },
+                                update = { picker ->
+                                    picker.setOnValueChangedListener { _, _, new -> formTimeItemIdx.value = new }
+                                    picker.displayedValues = null
+                                    picker.minValue = 0
+                                    picker.maxValue = timerItemsUi.size - 1
+                                    picker.displayedValues = timerItemsUi.map { it.title }.toTypedArray()
+                                    picker.value = formTimeItemIdx.value
+                                },
+                            )
+                            MinutePrecisionRow(
+                                precision = minutePrecision.intValue,
+                                onPrecisionChange = { minutePrecision.intValue = it },
+                                modifier = Modifier.align(androidx.compose.ui.Alignment.End).padding(end = 16.dp, bottom = 8.dp),
+                            )
+                        }
                     },
                 )
             }

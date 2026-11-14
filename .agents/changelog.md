@@ -73,3 +73,6 @@ demo data, Apple targets. Build passes both flavors. See `removed.md` for full l
 
 ## 2026-11-15 — `work` — Item 4
 - Audited FormButton, FormButtonView, FormSwitch, FormInput, and FormItemView grouping flags across the UI. Fixed the history form's Timer row, which was incorrectly rounded as a one-item group inside a multi-row group. `:android:assembleDebug --offline` passed.
+
+## 2026-11-15 — `work` — Item 5
+- Finished the UI token and control pass: precision, timer hint, and remove chips use filled token surfaces with padded hit targets; History's timestamp wheel now uses the shared 1/5/10/30 precision row; slider precision changes snap and persist immediately; tag Save is bottom-right. `:android:assembleDebug --offline` passed.
