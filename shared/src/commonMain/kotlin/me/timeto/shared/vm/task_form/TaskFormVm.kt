@@ -9,6 +9,7 @@ import me.timeto.shared.db.ChecklistDb
 import me.timeto.shared.db.ShortcutDb
 import me.timeto.shared.db.TaskDb
 import me.timeto.shared.db.TaskTagDb
+import me.timeto.shared.db.ProjectDb
 import me.timeto.shared.launchExIo
 import me.timeto.shared.textFeatures
 import me.timeto.shared.toTimerHintNote
@@ -29,11 +30,15 @@ class TaskFormVm(
         val settingsLogic: SettingsLogic,
         val scheduledDate: Int?,
         val taskTags: List<String>,
+        val projectDb: ProjectDb?,
+        val activeProjects: List<ProjectDb>,
     ) {
 
         val text: String =
             textFeatures.textNoFeatures
         val textPlaceholder = "Text"
+        val projectTitle = "Project"
+        val projectNote: String = projectDb?.name ?: "None"
 
         val activityDb: ActivityDb? =
             textFeatures.activityDb
@@ -86,6 +91,10 @@ class TaskFormVm(
                 is TaskFormStrategy.EditTask -> strategy.taskDb.scheduled_date
             },
             taskTags = emptyList(),
+            projectDb = ProjectDb.selectAllSorted().firstOrNull { project ->
+                project.id == (strategy as? TaskFormStrategy.EditTask)?.taskDb?.project_id
+            },
+            activeProjects = ProjectDb.selectAllSorted().filter { it.status == ProjectDb.Status.Active },
         )
     )
 
@@ -121,6 +130,10 @@ class TaskFormVm(
 
     fun setTags(tags: List<String>) {
         state.update { it.copy(taskTags = tags.distinct()) }
+    }
+
+    fun setProject(projectDb: ProjectDb?) {
+        state.update { it.copy(projectDb = projectDb) }
     }
 
     fun setTimer(seconds: Int) {
@@ -163,6 +176,7 @@ class TaskFormVm(
                     val taskId = TaskDb.insertWithValidation(
                         text = textWithFeatures,
                         scheduledDate = state.value.scheduledDate,
+                        projectId = state.value.projectDb?.id,
                     )
                     TaskTagDb.replaceTaskTags(taskId, state.value.taskTags)
                 }
@@ -172,6 +186,7 @@ class TaskFormVm(
                         newText = textWithFeatures,
                     )
                     taskDb.updateScheduledDate(state.value.scheduledDate)
+                    taskDb.updateProject(state.value.projectDb?.id)
                     TaskTagDb.replaceTaskTags(taskDb.id, state.value.taskTags)
                 }
             }

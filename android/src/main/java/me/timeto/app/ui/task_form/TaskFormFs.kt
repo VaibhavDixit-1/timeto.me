@@ -59,6 +59,7 @@ import me.timeto.app.ui.header.HeaderSecondaryButton
 import me.timeto.app.ui.home.HomeScreen__itemCircleFontSize
 import me.timeto.app.ui.home.HomeScreen__itemHeight
 import me.timeto.app.ui.home.TagEditSheet
+import me.timeto.app.ui.projects.ProjectsPickerFs
 import me.timeto.app.ui.home.bar.HomeBarTaskFolderButton
 import me.timeto.app.ui.navigation.LocalNavigationFs
 import me.timeto.app.ui.navigation.LocalNavigationLayer
@@ -138,8 +139,25 @@ fun TaskFormFs(
             FormPaddingTop()
 
             FormButton(
-                title = "Tags",
+                title = state.projectTitle,
                 isFirst = true,
+                isLast = false,
+                note = state.projectNote,
+                withArrow = true,
+                onClick = {
+                    navigationFs.push {
+                        ProjectsPickerFs(
+                            activeProjects = state.activeProjects,
+                            initialProject = state.projectDb,
+                            onDone = vm::setProject,
+                        )
+                    }
+                },
+            )
+
+            FormButton(
+                title = "Tags",
+                isFirst = false,
                 isLast = false,
                 note = state.taskTags.takeIf { it.isNotEmpty() }?.joinToString(", ") ?: "None",
                 withArrow = true,

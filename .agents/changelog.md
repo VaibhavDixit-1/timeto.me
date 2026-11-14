@@ -64,3 +64,6 @@ demo data, Apple targets. Build passes both flavors. See `removed.md` for full l
 
 ## 2026-11-15 — `work` — Item 1
 - Added shared 1/5/10/30-minute precision chips to the daytime wheel and slider, with 5-minute default and aligned minute options. Filled the TimerSheet hint pills per the chip styling rule. `:android:assembleDebug --offline` passed.
+
+## 2026-11-15 — `work` — Item 2
+- Added a single-select active Project picker to the task form and persisted the selected project ID for new and edited tasks. Reordered the task form group to Project, Tags, Checklists, Shortcuts, Timer. `:android:assembleDebug --offline` passed.
