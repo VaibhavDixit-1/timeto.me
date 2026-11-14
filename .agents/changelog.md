@@ -1,0 +1,48 @@
+# Changelog
+
+## 2026-11-05 — `feature/remove-extras` — d0c1e2bc5
+Removed guides, diagnostics, store links, donation prompts, Ktor, INTERNET permission,
+demo data, Apple targets. Build passes both flavors. See `removed.md` for full list.
+
+## 2026-11-06 — `main`
+- Changed `applicationId` to `com.momentomori.app`
+- Changed `android:label` in AndroidManifest to "Momento Mori"
+- Replaced launcher icon with hourglass via Image Asset tool
+- Removed old `ic_launcher_foreground.png` files from `mipmap-*` folders
+  (new vector at `drawable/ic_launcher_foreground.xml` is used by adaptive icon XML)
+- SF Symbol icon replacement in progress (see icon mapping in conversation)
+
+## 2026-11-06 — `main`
+- Polished home, timer, and activity list spacing and text color tokens
+
+## 2026-11-07 — `main`
+- Added in-place timer duration controls and start-time editing to the home timer
+- Enlarged timer control hit targets and added thin Phosphor-style home timer icons
+- Moved the purple toggle to the home status bar, standardized hitbox rounding, and updated date display
+- Made purple timer values reflect countdown, overdue, and stopwatch modes
+
+## 2026-11-07 — `tags`
+- Added note-encoded tags to TextFeatures, with editable tag chips on the home timer
+
+## 2026-11-13 — `main` (planning, no code)
+- Claude: fixed `.codex/` → `.agents/` path bug in AGENTS.md (Codex was likely never reading architecture.md/ui.md/removed.md)
+- Claude: documented planned schema changes in architecture.md — new ProjectDb, TaskFolderDb removal (Task gets scheduled_date), Task.project_id, Interval.task_id (stop deleting Task on start, allow multiple Intervals per Task), Repeating→Task link
+- Claude: flagged shipped token-based tags (2026-11-07) as needing migration once real tag storage lands
+- Claude: documented build-flavor unification (base/fdroid has zero real differentiation, safe to remove) and a "prefer shared/commonMain" rule ahead of a planned Linux desktop target
+- Full reasoning and open questions: see the planning doc linked from this repo's `.agents/AGENTS.md` discussion with Claude
+
+## 2026-11-13 — `main`
+- Unified Android builds by removing the unused `base`/`fdroid` flavors and custom APK naming; flavor metadata is now nullable.
+- Added nullable `Task.scheduled_date` through SQLDelight migration 27, exposed it in `TaskDb`, retained compatibility with older task backups, and ignored local build/editor/IDE artifacts.
+- Verified with `:android:assembleDebug`.
+
+## 2026-11-13 — `main`
+- Added day, three day, and week calendar modes with quick date navigation, and surfaced date-scheduled tasks in day details.
+- Kept the existing month grid and event/repeating views; verified Android debug build.
+
+## 2026-11-13 — `work`
+- Polished calendar mode/date controls and daily cards; calendar days now list scheduled tasks and editable time entries alongside events and repeating items.
+- Expanded time entry editing to include stopwatch/countdown mode and countdown duration. Verified with `:android:assembleDebug`.
+
+## 2026-11-15 — `work` — Item 1
+- Removed unused Android build flavors and output naming in checkpoint `8789d22`; `./gradlew assembleDebug` could not be confirmed here because `local.properties` points to a missing Android SDK (and the configured JAVA_HOME is stale).
