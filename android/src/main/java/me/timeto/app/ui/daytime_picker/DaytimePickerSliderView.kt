@@ -61,9 +61,13 @@ fun DaytimePickerSliderView(
     onChange: (DaytimeUi) -> Unit,
 ) {
 
+    val minutePrecision = remember { mutableIntStateOf(5) }
+    val adjustedMinute = (0 until 60 step minutePrecision.intValue).minBy { kotlin.math.abs(it - daytimeUi.minute) }
+
     val sliderUi = DaytimePickerSliderUi(
         hour = daytimeUi.hour,
-        minute = daytimeUi.minute,
+        minute = adjustedMinute,
+        minutePrecision = minutePrecision.intValue,
     )
 
     VStack(
@@ -82,12 +86,18 @@ fun DaytimePickerSliderView(
         Padding(vertical = 8.dp)
 
         SliderView(
-            tickIdx = sliderUi.minute,
+            tickIdx = sliderUi.minuteTicks.indexOfFirst { it.value == adjustedMinute },
             ticks = sliderUi.minuteTicks,
             stepTicks = sliderUi.minuteStepSlide,
-            onChange = { newMinute ->
-                onChange(daytimeUi.copy(minute = newMinute))
+            onChange = { newMinuteIdx ->
+                onChange(daytimeUi.copy(minute = sliderUi.minuteTicks[newMinuteIdx].value))
             },
+        )
+
+        MinutePrecisionRow(
+            precision = minutePrecision.intValue,
+            onPrecisionChange = { minutePrecision.intValue = it },
+            modifier = Modifier.align(Alignment.End).padding(top = 8.dp),
         )
     }
 }

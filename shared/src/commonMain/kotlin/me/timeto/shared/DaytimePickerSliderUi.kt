@@ -3,6 +3,7 @@ package me.timeto.shared
 data class DaytimePickerSliderUi(
     val hour: Int,
     val minute: Int,
+    val minutePrecision: Int = 5,
 ) {
 
     val text: String = "$hour".padStart(2, '0') + ":" + "$minute".padStart(2, '0')
@@ -17,9 +18,10 @@ data class DaytimePickerSliderUi(
         )
     }
 
-    val minuteStepSlide = 5
-    val minuteTicks: List<Tick> = (0..59).map {
-        val withSliderStickText = (it % minuteStepSlide) == 0
+    val minuteStepSlide = 1
+    val minuteValues = (0 until 60 step minutePrecision).toList()
+    val minuteTicks: List<Tick> = minuteValues.map {
+        val withSliderStickText = true
         Tick(
             value = it,
             sliderStickText = if (withSliderStickText) "$it" else null,

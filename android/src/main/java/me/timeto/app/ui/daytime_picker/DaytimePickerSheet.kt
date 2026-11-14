@@ -3,17 +3,15 @@ package me.timeto.app.ui.daytime_picker
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import me.timeto.app.ui.VStack
 import me.timeto.app.ui.ZStack
 import me.timeto.app.ui.c
-import me.timeto.app.ui.roundedShape
 import me.timeto.app.ui.Screen
 import me.timeto.app.ui.SpacerW1
 import me.timeto.app.ui.header.sheet.HeaderSheet
@@ -35,6 +33,7 @@ fun DaytimePickerSheet(
 
     val selectedHour = remember { mutableIntStateOf(daytimeUi.hour) }
     val selectedMinute = remember { mutableIntStateOf(daytimeUi.minute) }
+    val minutePrecision = remember { mutableIntStateOf(5) }
 
     VStack {
 
@@ -72,16 +71,25 @@ fun DaytimePickerSheet(
             DaytimePickerView(
                 hour = selectedHour.intValue,
                 minute = selectedMinute.intValue,
+                minutePrecision = minutePrecision.intValue,
                 onHourChanged = { hour -> selectedHour.intValue = hour },
                 onMinuteChanged = { minute -> selectedMinute.intValue = minute },
             )
 
+            MinutePrecisionRow(
+                precision = minutePrecision.intValue,
+                onPrecisionChange = { precision ->
+                    minutePrecision.intValue = precision
+                    selectedMinute.intValue = (0 until 60 step precision).minBy { kotlin.math.abs(it - selectedMinute.intValue) }
+                },
+                modifier = Modifier.align(Alignment.End).padding(end = 16.dp, top = 8.dp),
+            )
+
             if (withRemove) {
-                Text(
+                androidx.compose.material.Text(
                     text = "Remove",
                     modifier = Modifier
                         .padding(top = 12.dp)
-                        .clip(roundedShape)
                         .clickable {
                             onRemove()
                             navigationLayer.close()

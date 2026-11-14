@@ -61,3 +61,6 @@ demo data, Apple targets. Build passes both flavors. See `removed.md` for full l
 
 ## 2026-11-15 — `work` — Step 0
 - Finished the pending backup typing, five-flow combine overload, Task timer helper, and SQLDelight import fixes. `git diff --check` passed; `./gradlew build --offline` compiled and packaged Android debug, then stopped because `lint-gradle:32.1.1` is not present in the offline Gradle cache.
+
+## 2026-11-15 — `work` — Item 1
+- Added shared 1/5/10/30-minute precision chips to the daytime wheel and slider, with 5-minute default and aligned minute options. Filled the TimerSheet hint pills per the chip styling rule. `:android:assembleDebug --offline` passed.

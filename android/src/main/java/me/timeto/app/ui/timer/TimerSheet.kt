@@ -2,6 +2,7 @@ package me.timeto.app.ui.timer
 
 import android.widget.NumberPicker
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -27,7 +28,7 @@ import me.timeto.app.ui.Screen
 import me.timeto.app.ui.header.sheet.HeaderSheet
 import me.timeto.app.ui.header.sheet.HeaderSheetButton
 import me.timeto.app.ui.navigation.LocalNavigationLayer
-import me.timeto.app.ui.squircleShape
+import me.timeto.app.ui.roundedShape
 import me.timeto.shared.vm.timer_picker.TimerPickerVm
 
 @Composable
@@ -118,7 +119,8 @@ fun TimerSheet(
                     Text(
                         text = hintUi.title,
                         modifier = Modifier
-                            .clip(squircleShape)
+                            .clip(roundedShape)
+                            .background(c.homeFg)
                             .clickable {
                                 onDone(hintUi.timer)
                                 navigationLayer.close()

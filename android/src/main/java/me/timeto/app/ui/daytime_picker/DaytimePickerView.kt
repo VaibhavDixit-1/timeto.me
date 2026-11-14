@@ -15,6 +15,7 @@ import me.timeto.app.ui.dpToPx
 fun DaytimePickerView(
     hour: Int,
     minute: Int,
+    minutePrecision: Int = 5,
     onHourChanged: (Int) -> Unit,
     onMinuteChanged: (Int) -> Unit,
 ) {
@@ -56,18 +57,27 @@ fun DaytimePickerView(
             AndroidView(
                 modifier = Modifier.fillMaxWidth(),
                 factory = { context ->
-                    val minuteIndexes = 0..59
+                    val minuteValues = (0 until 60 step minutePrecision).toList()
                     NumberPicker(context).apply {
                         setOnValueChangedListener { _, _, new ->
-                            onMinuteChanged(new)
+                            onMinuteChanged(minuteValues[new])
                         }
-                        displayedValues = minuteIndexes.map { "$it".padStart(2, '0') }.toTypedArray()
                         textSize = dpToPx(18f).toFloat()
                         wrapSelectorWheel = false
                         minValue = 0
-                        maxValue = minuteIndexes.last
-                        value = minute // Set last
+                        maxValue = minuteValues.lastIndex
+                        displayedValues = minuteValues.map { "$it".padStart(2, '0') }.toTypedArray()
+                        value = minuteValues.indexOf(minuteValues.minBy { kotlin.math.abs(it - minute) })
                     }
+                },
+                update = { picker ->
+                    val minuteValues = (0 until 60 step minutePrecision).toList()
+                    picker.setOnValueChangedListener { _, _, new -> onMinuteChanged(minuteValues[new]) }
+                    picker.displayedValues = null
+                    picker.minValue = 0
+                    picker.maxValue = minuteValues.lastIndex
+                    picker.displayedValues = minuteValues.map { "$it".padStart(2, '0') }.toTypedArray()
+                    picker.value = minuteValues.indexOf(minuteValues.minBy { kotlin.math.abs(it - minute) })
                 },
             )
         }
