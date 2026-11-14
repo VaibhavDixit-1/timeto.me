@@ -142,6 +142,14 @@ data class TaskDb(
         }
     }
 
+    suspend fun startTimer(
+        seconds: Int,
+        activityDb: ActivityDb,
+    ): Unit = startInterval(
+        tfTimerType = TextFeatures.TimerType.Timer(seconds = seconds),
+        activityDb = activityDb,
+    )
+
     fun startIntervalForUi(
         ifJustStarted: () -> Unit,
         ifTimerNeeded: () -> Unit,

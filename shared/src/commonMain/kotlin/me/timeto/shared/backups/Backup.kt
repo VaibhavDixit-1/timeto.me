@@ -7,6 +7,8 @@ import kotlinx.serialization.json.*
 import me.timeto.shared.UnixTime
 import me.timeto.shared.db.*
 import me.timeto.shared.SystemInfo
+import me.timeto.shared.getInt
+import me.timeto.shared.getIntOrNull
 import me.timeto.shared.toHms
 
 object Backup {
@@ -76,7 +78,7 @@ object Backup {
             json.mapJsonArray("activities") { ActivityDb.backupable__restore(it) }
             json.jsonObject["projects"]?.jsonArray?.forEach { ProjectDb.backupable__restore(it) }
             val folderActivities = json.jsonObject["task_folders"]?.jsonArray.orEmpty()
-                .mapNotNull { folder ->
+                .mapNotNull<JsonElement, Pair<Int, Int>> { folder ->
                     val values = folder.jsonArray
                     values.getIntOrNull(2)?.let { values.getInt(0) to it }
                 }

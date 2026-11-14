@@ -58,3 +58,6 @@ demo data, Apple targets. Build passes both flavors. See `removed.md` for full l
 - Added UUID-backed task/interval tag storage, legacy `#tag_…` migration and backup support, and database-backed tag editing in task and timer UIs; new `TextFeatures` writes no longer serialize tags. SQLDelight interface generation and `git diff --check` passed. Android assembly remains blocked because the configured Android SDK directory is missing.
 ## 2026-11-15 — `work` — Item 7
 - Audited the touched calendar, history, home, task, and repeating screens against `.agents/ui.md`; replaced direct layout primitives with shared wrappers and a hardcoded navigation scrim color with `c.black`. Updated `.agents/architecture.md` to describe the landed schema and tag migration instead of a stale plan. `git diff --check` passed; Android assembly remains blocked by the missing SDK configured in `local.properties`.
+
+## 2026-11-15 — `work` — Step 0
+- Finished the pending backup typing, five-flow combine overload, Task timer helper, and SQLDelight import fixes. `git diff --check` passed; `./gradlew build --offline` compiled and packaged Android debug, then stopped because `lint-gradle:32.1.1` is not present in the offline Gradle cache.
