@@ -35,6 +35,7 @@ object Backup {
             "intervals" to IntervalDb.selectDesc(intervalsLimit).modelsToJsonArray(),
             "task_folders" to TaskFolderDb.selectAllSorted().modelsToJsonArray(),
             "tasks" to TaskDb.selectAsc().modelsToJsonArray(),
+            "projects" to ProjectDb.selectAllSorted().modelsToJsonArray(),
             "checklists" to ChecklistDb.selectAsc().modelsToJsonArray(),
             "checklist_items" to ChecklistItemDb.selectSorted().modelsToJsonArray(),
             "shortcuts" to ShortcutDb.selectAsc().modelsToJsonArray(),
@@ -58,6 +59,7 @@ object Backup {
             val json = Json.parseToJsonElement(jString)
 
             db.taskQueries.deleteAll()
+            db.projectQueries.deleteAll()
             db.taskFolderQueries.deleteAll()
             db.intervalQueries.deleteAll()
             db.activityQueries.deleteAll()
@@ -75,6 +77,7 @@ object Backup {
             json.mapJsonArray("intervals") { IntervalDb.backupable__restore(it) }
             json.mapJsonArray("task_folders") { TaskFolderDb.backupable__restore(it) }
             json.mapJsonArray("tasks") { TaskDb.backupable__restore(it) }
+            json.jsonObject["projects"]?.jsonArray?.forEach { ProjectDb.backupable__restore(it) }
             json.mapJsonArray("checklists") { ChecklistDb.backupable__restore(it) }
             json.mapJsonArray("checklist_items") { ChecklistItemDb.backupable__restore(it) }
             json.mapJsonArray("shortcuts") { ShortcutDb.backupable__restore(it) }

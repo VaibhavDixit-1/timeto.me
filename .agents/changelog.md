@@ -46,3 +46,5 @@ demo data, Apple targets. Build passes both flavors. See `removed.md` for full l
 
 ## 2026-11-15 — `work` — Item 1
 - Removed unused Android build flavors and output naming in checkpoint `8789d22`; `./gradlew assembleDebug` could not be confirmed here because `local.properties` points to a missing Android SDK (and the configured JAVA_HOME is stale).
+## 2026-11-15 — `work` — Item 2
+- Added UUID-backed Project storage and backup/restore support in migration 28. SQLDelight interface generation passed; migration verification is blocked by existing syntax in `1.sqm`, and Android assembly is blocked by the missing SDK configured in `local.properties`.

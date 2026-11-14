@@ -1,0 +1,35 @@
+CREATE TABLE ProjectSq (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    status TEXT NOT NULL,
+    due_date INTEGER AS Int,
+    estimate INTEGER AS Int,
+    sort INTEGER AS Int NOT NULL
+);
+
+selectAllSorted:
+SELECT *
+FROM ProjectSq
+ORDER BY sort ASC, name COLLATE NOCASE ASC;
+
+selectById:
+SELECT *
+FROM ProjectSq
+WHERE id=?
+LIMIT 1;
+
+insert:
+INSERT INTO ProjectSq (id, name, status, due_date, estimate, sort)
+VALUES (?, ?, ?, ?, ?, ?);
+
+updateById:
+UPDATE ProjectSq
+SET name=?, status=?, due_date=?, estimate=?, sort=?
+WHERE id=?;
+
+deleteById:
+DELETE FROM ProjectSq
+WHERE id=?;
+
+deleteAll:
+DELETE FROM ProjectSq;

@@ -1,0 +1,8 @@
+CREATE TABLE ProjectSq (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    status TEXT NOT NULL,
+    due_date INTEGER AS Int,
+    estimate INTEGER AS Int,
+    sort INTEGER AS Int NOT NULL
+);

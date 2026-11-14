@@ -10,6 +10,7 @@ import dbsq.EventTemplateSQ
 import dbsq.IntervalSq
 import dbsq.NoteFolderSq
 import dbsq.NoteSq
+import dbsq.ProjectSq
 import dbsq.RepeatingSQ
 import dbsq.ShortcutSQ
 import dbsq.TaskFolderSq
@@ -89,6 +90,11 @@ internal fun initKmp(
         ),
         NoteFolderSqAdapter = NoteFolderSq.Adapter(
             IntColumnAdapter,
+            IntColumnAdapter,
+            IntColumnAdapter,
+            IntColumnAdapter,
+        ),
+        ProjectSqAdapter = ProjectSq.Adapter(
             IntColumnAdapter,
             IntColumnAdapter,
             IntColumnAdapter,
