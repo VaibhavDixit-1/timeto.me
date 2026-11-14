@@ -12,6 +12,7 @@ import me.timeto.app.ui.checklists.form.ChecklistFormFs
 import me.timeto.app.ui.checklists.form.ChecklistFormItemsFs
 import me.timeto.app.ui.footer.Footer
 import me.timeto.app.ui.footer.FooterAddButton
+import me.timeto.app.ui.footer.BottomRightActionButton
 import me.timeto.app.ui.form.plain.FormPlainButtonSelection
 import me.timeto.app.ui.form.plain.FormPlainPaddingTop
 import me.timeto.app.ui.header.Header
@@ -19,6 +20,7 @@ import me.timeto.app.ui.header.HeaderActionButton
 import me.timeto.app.ui.header.HeaderCancelButton
 import me.timeto.app.ui.navigation.LocalNavigationFs
 import me.timeto.app.ui.navigation.LocalNavigationLayer
+import me.timeto.app.ui.SpacerW1
 import me.timeto.shared.db.ChecklistDb
 import me.timeto.shared.vm.checklists.ChecklistsPickerVm
 
@@ -46,14 +48,7 @@ fun ChecklistsPickerFs(
         Header(
             title = state.title,
             scrollState = scrollState,
-            actionButton = HeaderActionButton(
-                text = state.doneText,
-                isEnabled = true,
-                onClick = {
-                    onDone(vm.getSelectedChecklistsDb())
-                    navigationLayer.close()
-                },
-            ),
+            actionButton = null,
             cancelButton = HeaderCancelButton(
                 text = "Cancel",
                 onClick = {
@@ -111,6 +106,14 @@ fun ChecklistsPickerFs(
                             onDelete = {},
                         )
                     }
+                },
+            )
+            SpacerW1()
+            BottomRightActionButton(
+                text = state.doneText,
+                onClick = {
+                    onDone(vm.getSelectedChecklistsDb())
+                    navigationLayer.close()
                 },
             )
         }

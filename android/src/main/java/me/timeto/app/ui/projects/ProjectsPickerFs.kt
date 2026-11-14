@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import me.timeto.app.ui.Screen
+import me.timeto.app.ui.footer.BottomRightActionRow
 import me.timeto.app.ui.form.plain.FormPlainButtonSelection
 import me.timeto.app.ui.form.plain.FormPlainPaddingTop
 import me.timeto.app.ui.header.Header
@@ -29,14 +30,7 @@ fun ProjectsPickerFs(
         Header(
             title = "Project",
             scrollState = scrollState,
-            actionButton = HeaderActionButton(
-                text = "Done",
-                isEnabled = true,
-                onClick = {
-                    onDone(selectedProject.value)
-                    navigationLayer.close()
-                },
-            ),
+            actionButton = null,
             cancelButton = HeaderCancelButton(
                 text = "Cancel",
                 onClick = { navigationLayer.close() },
@@ -68,5 +62,12 @@ fun ProjectsPickerFs(
                 }
             }
         }
+        BottomRightActionRow(
+            text = "Done",
+            onClick = {
+                onDone(selectedProject.value)
+                navigationLayer.close()
+            },
+        )
     }
 }

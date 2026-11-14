@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Text
@@ -27,6 +28,7 @@ import me.timeto.app.ui.rememberVm
 import me.timeto.app.ui.Screen
 import me.timeto.app.ui.header.sheet.HeaderSheet
 import me.timeto.app.ui.header.sheet.HeaderSheetButton
+import me.timeto.app.ui.footer.BottomRightActionButton
 import me.timeto.app.ui.navigation.LocalNavigationLayer
 import me.timeto.app.ui.roundedShape
 import me.timeto.shared.vm.timer_picker.TimerPickerVm
@@ -66,13 +68,6 @@ fun TimerSheet(
 
             HeaderSheet(
                 title = title,
-                doneButton = HeaderSheetButton(
-                    text = doneTitle,
-                    onClick = {
-                        onDone(pickerItemsUi[formTimeItemIdx.value].seconds)
-                        navigationLayer.close()
-                    },
-                ),
                 cancelButton = HeaderSheetButton(
                     text = "Cancel",
                     onClick = {
@@ -84,13 +79,12 @@ fun TimerSheet(
             ZStack(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 80.dp),
-                contentAlignment = Alignment.Center,
+                    .padding(end = 16.dp, bottom = 12.dp),
+                contentAlignment = Alignment.BottomEnd,
             ) {
 
                 AndroidView(
-                    modifier = Modifier
-                        .fillMaxWidth(),
+                    modifier = Modifier.width(160.dp),
                     factory = { context ->
                         NumberPicker(context).apply {
                             setOnValueChangedListener { _, _, new ->
@@ -111,9 +105,9 @@ fun TimerSheet(
             HStack(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(bottom = if (hintsUi.isEmpty()) 0.dp else 16.dp),
-                horizontalArrangement = Arrangement.Center,
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = if (hintsUi.isEmpty()) 0.dp else 8.dp),
+                horizontalArrangement = Arrangement.End,
             ) {
                 hintsUi.forEach { hintUi ->
                     Text(
@@ -130,6 +124,22 @@ fun TimerSheet(
                         color = c.blue,
                     )
                 }
+            }
+
+            HStack(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                BottomRightActionButton(
+                    text = doneTitle,
+                    onClick = {
+                        onDone(pickerItemsUi[formTimeItemIdx.value].seconds)
+                        navigationLayer.close()
+                    },
+                )
             }
         }
     }

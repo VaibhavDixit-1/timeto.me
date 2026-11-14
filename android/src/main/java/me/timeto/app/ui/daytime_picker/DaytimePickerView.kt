@@ -16,13 +16,13 @@ fun DaytimePickerView(
     hour: Int,
     minute: Int,
     minutePrecision: Int = 5,
+    modifier: Modifier = Modifier,
     onHourChanged: (Int) -> Unit,
     onMinuteChanged: (Int) -> Unit,
 ) {
 
     HStack(
-        modifier = Modifier
-            .fillMaxWidth(),
+        modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {

@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import me.timeto.app.ui.rememberVm
 import me.timeto.app.ui.Screen
+import me.timeto.app.ui.footer.BottomRightActionRow
 import me.timeto.app.ui.form.plain.FormPlainButtonSelection
 import me.timeto.app.ui.form.plain.FormPlainPaddingTop
 import me.timeto.app.ui.header.Header
@@ -41,14 +42,7 @@ fun ShortcutsPickerFs(
         Header(
             title = state.title,
             scrollState = scrollState,
-            actionButton = HeaderActionButton(
-                text = state.doneText,
-                isEnabled = true,
-                onClick = {
-                    onDone(vm.getSelectedShortcutsDb())
-                    navigationLayer.close()
-                },
-            ),
+            actionButton = null,
             cancelButton = HeaderCancelButton(
                 text = "Cancel",
                 onClick = {
@@ -82,5 +76,13 @@ fun ShortcutsPickerFs(
                 }
             }
         }
+
+        BottomRightActionRow(
+            text = state.doneText,
+            onClick = {
+                onDone(vm.getSelectedShortcutsDb())
+                navigationLayer.close()
+            },
+        )
     }
 }

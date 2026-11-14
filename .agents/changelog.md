@@ -67,3 +67,6 @@ demo data, Apple targets. Build passes both flavors. See `removed.md` for full l
 
 ## 2026-11-15 — `work` — Item 2
 - Added a single-select active Project picker to the task form and persisted the selected project ID for new and edited tasks. Reordered the task form group to Project, Tags, Checklists, Shortcuts, Timer. `:android:assembleDebug --offline` passed.
+
+## 2026-11-15 — `work` — Item 3
+- Anchored picker/editor controls and primary actions to the lower right across daytime/time sheets, project/checklist/shortcut pickers, and the repeating form. Kept the task form's full-width text entry and existing lower-right Save. `:android:assembleDebug --offline` passed.

@@ -1,6 +1,5 @@
 package me.timeto.app.ui.repeatings.form
 
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -8,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import me.timeto.app.ui.c
+import me.timeto.app.ui.footer.BottomRightActionRow
 import me.timeto.app.ui.rememberVm
 import me.timeto.app.ui.Screen
 import me.timeto.app.ui.checklists.ChecklistsPickerFs
@@ -57,18 +57,7 @@ fun RepeatingFormFs(
         Header(
             title = state.title,
             scrollState = scrollState,
-            actionButton = HeaderActionButton(
-                text = state.doneText,
-                isEnabled = true,
-                onClick = {
-                    vm.save(
-                        dialogsManager = navigationFs,
-                        onSuccess = {
-                            navigationLayer.close()
-                        },
-                    )
-                },
-            ),
+            actionButton = null,
             cancelButton = HeaderCancelButton(
                 text = "Cancel",
                 onClick = {
@@ -79,7 +68,7 @@ fun RepeatingFormFs(
 
         LazyColumn(
             modifier = Modifier
-                .fillMaxSize(),
+                .weight(1f),
             state = scrollState,
         ) {
 
@@ -281,10 +270,20 @@ fun RepeatingFormFs(
                 }
 
                 FormPaddingBottom(
-                    withNavigation = true,
+                    withNavigation = false,
                 )
             }
         }
+
+        BottomRightActionRow(
+            text = state.doneText,
+            onClick = {
+                vm.save(
+                    dialogsManager = navigationFs,
+                    onSuccess = { navigationLayer.close() },
+                )
+            },
+        )
     }
 }
 

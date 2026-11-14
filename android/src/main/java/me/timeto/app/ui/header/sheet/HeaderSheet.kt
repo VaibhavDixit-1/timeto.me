@@ -18,7 +18,7 @@ import me.timeto.app.ui.squircleShape
 @Composable
 fun HeaderSheet(
     title: String,
-    doneButton: HeaderSheetButton,
+    doneButton: HeaderSheetButton? = null,
     cancelButton: HeaderSheetButton,
 ) {
 
@@ -52,20 +52,18 @@ fun HeaderSheet(
             fontWeight = FontWeight.SemiBold,
         )
 
-        Text(
-            text = doneButton.text,
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .clip(squircleShape)
-                .clickable {
-                    doneButton.onClick()
-                }
-                .padding(
-                    horizontal = H_PADDING_HALF,
-                    vertical = 4.dp,
-                ),
-            color = c.blue,
-            fontWeight = FontWeight.SemiBold,
-        )
+        doneButton?.let { button ->
+            Text(
+                text = button.text,
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .clip(squircleShape)
+                    .clickable { button.onClick() }
+                    .padding(horizontal = H_PADDING_HALF, vertical = 4.dp),
+                color = c.blue,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+
     }
 }

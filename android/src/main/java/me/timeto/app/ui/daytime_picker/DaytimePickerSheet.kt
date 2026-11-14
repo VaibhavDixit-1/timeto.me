@@ -1,7 +1,8 @@
 package me.timeto.app.ui.daytime_picker
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
@@ -13,9 +14,9 @@ import me.timeto.app.ui.VStack
 import me.timeto.app.ui.ZStack
 import me.timeto.app.ui.c
 import me.timeto.app.ui.Screen
-import me.timeto.app.ui.SpacerW1
 import me.timeto.app.ui.header.sheet.HeaderSheet
 import me.timeto.app.ui.header.sheet.HeaderSheetButton
+import me.timeto.app.ui.footer.BottomRightActionRow
 import me.timeto.app.ui.navigation.LocalNavigationLayer
 import me.timeto.shared.DaytimeUi
 
@@ -47,17 +48,6 @@ fun DaytimePickerSheet(
 
             HeaderSheet(
                 title = title,
-                doneButton = HeaderSheetButton(
-                    text = doneText,
-                    onClick = {
-                        val newDaytimeUi = DaytimeUi(
-                            hour = selectedHour.intValue,
-                            minute = selectedMinute.intValue,
-                        )
-                        onDone(newDaytimeUi)
-                        navigationLayer.close()
-                    },
-                ),
                 cancelButton = HeaderSheetButton(
                     text = "Cancel",
                     onClick = {
@@ -66,15 +56,19 @@ fun DaytimePickerSheet(
                 ),
             )
 
-            SpacerW1()
-
-            DaytimePickerView(
-                hour = selectedHour.intValue,
-                minute = selectedMinute.intValue,
-                minutePrecision = minutePrecision.intValue,
-                onHourChanged = { hour -> selectedHour.intValue = hour },
-                onMinuteChanged = { minute -> selectedMinute.intValue = minute },
-            )
+            ZStack(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentAlignment = Alignment.BottomEnd,
+            ) {
+                DaytimePickerView(
+                    hour = selectedHour.intValue,
+                    minute = selectedMinute.intValue,
+                    minutePrecision = minutePrecision.intValue,
+                    modifier = Modifier.width(200.dp),
+                    onHourChanged = { hour -> selectedHour.intValue = hour },
+                    onMinuteChanged = { minute -> selectedMinute.intValue = minute },
+                )
+            }
 
             MinutePrecisionRow(
                 precision = minutePrecision.intValue,
@@ -88,20 +82,20 @@ fun DaytimePickerSheet(
             if (withRemove) {
                 androidx.compose.material.Text(
                     text = "Remove",
-                    modifier = Modifier
-                        .padding(top = 12.dp)
-                        .clickable {
-                            onRemove()
-                            navigationLayer.close()
-                        }
+                    modifier = Modifier.align(Alignment.Start).padding(start = 16.dp, top = 8.dp)
+                        .clickable { onRemove(); navigationLayer.close() }
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                     color = c.red,
                 )
             }
 
-            ZStack(Modifier.navigationBarsPadding())
-
-            SpacerW1()
+            BottomRightActionRow(
+                text = doneText,
+                onClick = {
+                    onDone(DaytimeUi(hour = selectedHour.intValue, minute = selectedMinute.intValue))
+                    navigationLayer.close()
+                },
+            )
         }
     }
 }
