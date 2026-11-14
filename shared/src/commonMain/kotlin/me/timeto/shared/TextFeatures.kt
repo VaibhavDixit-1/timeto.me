@@ -7,6 +7,7 @@ import kotlin.math.absoluteValue
 
 data class TextFeatures(
     val textNoFeatures: String,
+    /** Read-only legacy tags, consumed by TaskTagDb migration. */
     val tags: List<String>,
     val checklistsDb: List<ChecklistDb>,
     val shortcutsDb: List<ShortcutDb>,
@@ -67,8 +68,6 @@ data class TextFeatures(
             strings.add("#paused${paused.intervalId}_${paused.originalTimerType.rawValue}")
         if (isImportant)
             strings.add(isImportantSubstring)
-        if (tags.isNotEmpty())
-            strings.add(tags.joinToString(" ") { "#tag_$it" })
         return strings.joinToString(" ")
     }
 

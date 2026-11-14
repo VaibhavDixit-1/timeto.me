@@ -35,6 +35,7 @@ object Backup {
             "intervals" to IntervalDb.selectDesc(intervalsLimit).modelsToJsonArray(),
             "projects" to ProjectDb.selectAllSorted().modelsToJsonArray(),
             "tasks" to TaskDb.selectAsc().modelsToJsonArray(),
+            "task_tags" to TaskTagDb.selectAll().modelsToJsonArray(),
             "checklists" to ChecklistDb.selectAsc().modelsToJsonArray(),
             "checklist_items" to ChecklistItemDb.selectSorted().modelsToJsonArray(),
             "shortcuts" to ShortcutDb.selectAsc().modelsToJsonArray(),
@@ -58,6 +59,7 @@ object Backup {
             val json = Json.parseToJsonElement(jString)
 
             db.taskQueries.deleteAll()
+            db.taskTagQueries.deleteAll()
             db.projectQueries.deleteAll()
             db.intervalQueries.deleteAll()
             db.activityQueries.deleteAll()
@@ -94,6 +96,7 @@ object Backup {
                 }
             }
             json.mapJsonArray("intervals") { IntervalDb.backupable__restore(it) }
+            json.jsonObject["task_tags"]?.jsonArray?.forEach { TaskTagDb.backupable__restore(it) }
             json.mapJsonArray("checklists") { ChecklistDb.backupable__restore(it) }
             json.mapJsonArray("checklist_items") { ChecklistItemDb.backupable__restore(it) }
             json.mapJsonArray("shortcuts") { ShortcutDb.backupable__restore(it) }
@@ -103,6 +106,7 @@ object Backup {
             json.mapJsonArray("note_folders") { NoteFolderDb.backupable__restore(it) }
             json.mapJsonArray("notes") { NoteDb.backupable__restore(it) }
             json.mapJsonArray("kv") { KvDb.backupable__restore(it) }
+            TaskTagDb.migrateLegacyTextTags__needTransaction()
         }
     }
 

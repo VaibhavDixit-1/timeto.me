@@ -14,6 +14,7 @@ import dbsq.ProjectSq
 import dbsq.RepeatingSQ
 import dbsq.ShortcutSQ
 import dbsq.TaskSq
+import dbsq.TaskTagSq
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import me.timeto.appdbsq.TimetomeDB
@@ -74,6 +75,10 @@ internal fun initKmp(
             IntColumnAdapter,
         ),
         TaskSqAdapter = TaskSq.Adapter(
+            IntColumnAdapter,
+            IntColumnAdapter,
+        ),
+        TaskTagSqAdapter = TaskTagSq.Adapter(
             IntColumnAdapter,
             IntColumnAdapter,
         ),

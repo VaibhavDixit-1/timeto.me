@@ -301,8 +301,9 @@ data class IntervalDb(
     }
 
     suspend fun updateTags(tags: List<String>): Unit = dbIo {
-        val newNote: String = (note ?: "").textFeatures().copy(tags = tags).textWithFeatures()
-        db.intervalQueries.updateNoteById(id = id, note = newNote)
+        db.transaction {
+            TaskTagDb.replaceIntervalTags__needTransaction(id, tags)
+        }
     }
 
     @Throws(UiException::class, CancellationException::class)

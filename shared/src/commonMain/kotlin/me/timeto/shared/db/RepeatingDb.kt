@@ -82,7 +82,7 @@ data class RepeatingDb(
                         val linkedTask = repeatingDb.task_id?.let {
                             db.taskQueries.selectById(it).executeAsOneOrNull()
                         }
-                        TaskDb.insertWithValidation_transactionRequired(
+                        val generatedTaskId = TaskDb.insertWithValidation_transactionRequired(
                             scheduledDate = Cache.todayTaskScheduleUi.scheduledDate,
                             text = repeatingDb.prepTextForTask(
                                 today,
@@ -90,6 +90,8 @@ data class RepeatingDb(
                             ),
                             projectId = linkedTask?.project_id,
                         )
+                        if (linkedTask != null)
+                            TaskTagDb.copyTaskTagsToTask__needTransaction(linkedTask.id, generatedTaskId)
                         db.repeatingQueries.updateLastDayById(last_day = today, id = repeatingDb.id)
                     }
             }

@@ -23,6 +23,7 @@ import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
@@ -67,6 +68,7 @@ import me.timeto.shared.vm.home.HomeVm
 import me.timeto.shared.DaytimeUi
 import me.timeto.shared.UnixTime
 import me.timeto.shared.launchExIo
+import me.timeto.shared.db.TaskTagDb
 import me.timeto.shared.time
 import me.timeto.shared.textFeatures
 
@@ -219,7 +221,11 @@ fun HomeTimerView(
             }
         }
 
-        val tags = (state.intervalDb.note ?: "").textFeatures().tags
+        val tagsState = remember(state.intervalDb.id) { mutableStateOf(emptyList<String>()) }
+        LaunchedEffect(state.intervalDb.id) {
+            tagsState.value = TaskTagDb.selectForInterval(state.intervalDb.id)
+        }
+        val tags = tagsState.value
         HStack(
             modifier = Modifier
                 .fillMaxWidth()
@@ -231,6 +237,7 @@ fun HomeTimerView(
                 TagChip(tag, timerColor) {
                     navigationFs.push {
                         TagEditSheet(tags, isAdding = false) { updated ->
+                            tagsState.value = updated
                             launchExIo { state.intervalDb.updateTags(updated) }
                         }
                     }
@@ -239,6 +246,7 @@ fun HomeTimerView(
             TagChip("+", timerColor) {
                 navigationFs.push {
                     TagEditSheet(tags, isAdding = true) { updated ->
+                        tagsState.value = updated
                         launchExIo { state.intervalDb.updateTags(updated) }
                     }
                 }
@@ -342,7 +350,7 @@ fun HomeTimerView(
 }
 
 @Composable
-private fun TagChip(tag: String, color: Color, onClick: () -> Unit) {
+internal fun TagChip(tag: String, color: Color, onClick: () -> Unit) {
     Text(
         text = tag,
         modifier = Modifier
@@ -357,7 +365,7 @@ private fun TagChip(tag: String, color: Color, onClick: () -> Unit) {
 }
 
 @Composable
-private fun TagEditSheet(
+internal fun TagEditSheet(
     initialTags: List<String>,
     isAdding: Boolean,
     onSave: (List<String>) -> Unit,

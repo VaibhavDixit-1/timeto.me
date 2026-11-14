@@ -48,8 +48,8 @@ data class TaskDb(
             text: String,
             scheduledDate: Int? = UnixTime().localDay,
             projectId: String? = null,
-        ): Unit = dbIo {
-            db.transaction {
+        ): Int = dbIo {
+            db.transactionWithResult {
                 insertWithValidation_transactionRequired(text, scheduledDate, projectId)
             }
         }
@@ -132,12 +132,13 @@ data class TaskDb(
         activityDb: ActivityDb,
     ): Unit = dbIo {
         db.transaction {
-            IntervalDb.insertWithValidation__needTransaction(
+            val intervalDb = IntervalDb.insertWithValidation__needTransaction(
                 activityDb = activityDb,
                 note = text.textFeatures().copy(timerType = tfTimerType).textWithFeatures(),
                 taskId = id,
                 projectId = project_id,
             )
+            TaskTagDb.copyTaskTagsToInterval__needTransaction(id, intervalDb.id)
         }
     }
 

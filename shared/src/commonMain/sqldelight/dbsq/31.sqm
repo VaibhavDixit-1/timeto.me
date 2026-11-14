@@ -1,0 +1,9 @@
+CREATE TABLE TaskTagSq (
+    id TEXT NOT NULL PRIMARY KEY,
+    task_id INTEGER AS Int REFERENCES TaskSq(id) ON DELETE CASCADE,
+    interval_id INTEGER AS Int REFERENCES IntervalSq(id) ON DELETE CASCADE,
+    tag TEXT NOT NULL
+);
+
+CREATE UNIQUE INDEX TaskTagSq_task_tag ON TaskTagSq(task_id, tag);
+CREATE UNIQUE INDEX TaskTagSq_interval_tag ON TaskTagSq(interval_id, tag);

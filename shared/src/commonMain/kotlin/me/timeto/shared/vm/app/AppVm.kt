@@ -37,6 +37,8 @@ class AppVm : Vm<AppVm.State>() {
 
             initKmpDeferred.await()
 
+            TaskTagDb.migrateLegacyTextTags()
+
             if (!Cache.isLateInitInitialized())
                 fillInitData()
 

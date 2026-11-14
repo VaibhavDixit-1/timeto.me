@@ -8,6 +8,7 @@ import me.timeto.shared.TextFeatures
 import me.timeto.shared.db.ChecklistDb
 import me.timeto.shared.db.ShortcutDb
 import me.timeto.shared.db.TaskDb
+import me.timeto.shared.db.TaskTagDb
 import me.timeto.shared.launchExIo
 import me.timeto.shared.textFeatures
 import me.timeto.shared.toTimerHintNote
@@ -27,6 +28,7 @@ class TaskFormVm(
         val textFeatures: TextFeatures,
         val settingsLogic: SettingsLogic,
         val scheduledDate: Int?,
+        val taskTags: List<String>,
     ) {
 
         val text: String =
@@ -83,8 +85,19 @@ class TaskFormVm(
                 is TaskFormStrategy.NewTask -> strategy.taskScheduleUi.scheduledDate
                 is TaskFormStrategy.EditTask -> strategy.taskDb.scheduled_date
             },
+            taskTags = emptyList(),
         )
     )
+
+    init {
+        val taskId = (strategy as? TaskFormStrategy.EditTask)?.taskDb?.id
+        if (taskId != null) {
+            launchExIo {
+                val tags = TaskTagDb.selectForTask(taskId)
+                state.update { it.copy(taskTags = tags) }
+            }
+        }
+    }
 
     fun setText(text: String) {
         state.update {
@@ -104,6 +117,10 @@ class TaskFormVm(
 
     fun setScheduledDate(scheduledDate: Int?) {
         state.update { it.copy(scheduledDate = scheduledDate) }
+    }
+
+    fun setTags(tags: List<String>) {
+        state.update { it.copy(taskTags = tags.distinct()) }
     }
 
     fun setTimer(seconds: Int) {
@@ -143,10 +160,11 @@ class TaskFormVm(
                 state.value.settingsLogic
             when (strategy) {
                 is TaskFormStrategy.NewTask -> {
-                    TaskDb.insertWithValidation(
+                    val taskId = TaskDb.insertWithValidation(
                         text = textWithFeatures,
                         scheduledDate = state.value.scheduledDate,
                     )
+                    TaskTagDb.replaceTaskTags(taskId, state.value.taskTags)
                 }
                 is TaskFormStrategy.EditTask -> {
                     val taskDb: TaskDb = strategy.taskDb
@@ -154,6 +172,7 @@ class TaskFormVm(
                         newText = textWithFeatures,
                     )
                     taskDb.updateScheduledDate(state.value.scheduledDate)
+                    TaskTagDb.replaceTaskTags(taskDb.id, state.value.taskTags)
                 }
             }
             onUi {

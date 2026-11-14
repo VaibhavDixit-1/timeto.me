@@ -1,0 +1,52 @@
+import kotlin.Int;
+
+CREATE TABLE TaskTagSq (
+    id TEXT NOT NULL PRIMARY KEY,
+    task_id INTEGER AS Int REFERENCES TaskSq(id) ON DELETE CASCADE,
+    interval_id INTEGER AS Int REFERENCES IntervalSq(id) ON DELETE CASCADE,
+    tag TEXT NOT NULL
+);
+
+CREATE UNIQUE INDEX TaskTagSq_task_tag ON TaskTagSq(task_id, tag);
+CREATE UNIQUE INDEX TaskTagSq_interval_tag ON TaskTagSq(interval_id, tag);
+
+selectAll:
+SELECT *
+FROM TaskTagSq
+ORDER BY tag COLLATE NOCASE ASC;
+
+selectByTaskId:
+SELECT *
+FROM TaskTagSq
+WHERE task_id=?
+ORDER BY tag COLLATE NOCASE ASC;
+
+selectByIntervalId:
+SELECT *
+FROM TaskTagSq
+WHERE interval_id=?
+ORDER BY tag COLLATE NOCASE ASC;
+
+insert:
+INSERT INTO TaskTagSq (id, task_id, interval_id, tag)
+VALUES (?, ?, ?, ?);
+
+updateById:
+UPDATE TaskTagSq
+SET task_id=?, interval_id=?, tag=?
+WHERE id=?;
+
+deleteByTaskId:
+DELETE FROM TaskTagSq
+WHERE task_id=?;
+
+deleteByIntervalId:
+DELETE FROM TaskTagSq
+WHERE interval_id=?;
+
+deleteById:
+DELETE FROM TaskTagSq
+WHERE id=?;
+
+deleteAll:
+DELETE FROM TaskTagSq;

@@ -58,6 +58,7 @@ import me.timeto.app.ui.header.HeaderCancelButton
 import me.timeto.app.ui.header.HeaderSecondaryButton
 import me.timeto.app.ui.home.HomeScreen__itemCircleFontSize
 import me.timeto.app.ui.home.HomeScreen__itemHeight
+import me.timeto.app.ui.home.TagEditSheet
 import me.timeto.app.ui.home.bar.HomeBarTaskFolderButton
 import me.timeto.app.ui.navigation.LocalNavigationFs
 import me.timeto.app.ui.navigation.LocalNavigationLayer
@@ -137,8 +138,25 @@ fun TaskFormFs(
             FormPaddingTop()
 
             FormButton(
-                title = state.checklistsTitle,
+                title = "Tags",
                 isFirst = true,
+                isLast = false,
+                note = state.taskTags.takeIf { it.isNotEmpty() }?.joinToString(", ") ?: "None",
+                withArrow = true,
+                onClick = {
+                    navigationFs.push {
+                        TagEditSheet(
+                            initialTags = state.taskTags,
+                            isAdding = false,
+                            onSave = vm::setTags,
+                        )
+                    }
+                },
+            )
+
+            FormButton(
+                title = state.checklistsTitle,
+                isFirst = false,
                 isLast = false,
                 note = state.checklistsNote,
                 withArrow = true,
