@@ -1,34 +1,25 @@
 package me.timeto.shared.vm.home.tasks
 
-import me.timeto.shared.TaskFolderUi
+import me.timeto.shared.TaskScheduleUi
 import me.timeto.shared.TaskUi
-import me.timeto.shared.db.TaskFolderDb
 import me.timeto.shared.launchExIo
 import me.timeto.shared.vm.home.bar.HomeBarAnimate
 
 // STA - Swipe to Action
-data class HomeTaskStaTaskFolderUi(
+data class HomeTaskStaTaskScheduleUi(
     val taskUi: TaskUi,
-    val taskFolderUi: TaskFolderUi,
+    val taskScheduleUi: TaskScheduleUi,
 ) {
 
-    val taskFolderDb: TaskFolderDb =
-        taskFolderUi.taskFolderDb
-
     val isSelected: Boolean =
-        (taskUi.taskDb.folder_id == taskFolderDb.id) ||
-                (taskFolderDb.activity_id != null && taskFolderDb.activity_id == taskUi.tf.activityDb?.id)
+        taskUi.taskDb.scheduled_date == taskScheduleUi.scheduledDate
 
     fun onTap() {
         launchExIo {
-            taskUi.taskDb.updateFolder(
-                taskFolderDb = taskFolderDb,
-                updateFolderActivity = true,
-                replaceIfTmrw = true,
-            )
+            taskUi.taskDb.updateScheduledDate(taskScheduleUi.scheduledDate)
             HomeBarAnimate.flow.emit(
                 HomeBarAnimate.TaskFolder(
-                    taskFolderId = taskFolderDb.id,
+                    taskFolderId = taskScheduleUi.id,
                 )
             )
         }

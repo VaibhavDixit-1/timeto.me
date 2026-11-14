@@ -231,21 +231,6 @@ fun HomeTaskView(
                     )
                 }
 
-                if ((homeModeTaskFolder.taskFolderDb.activity_id != null) &&
-                    (taskDb.isToday || taskDb.isTomorrow)
-                ) {
-                    HomeBarTaskFolderButton(
-                        taskFolderUi = homeTaskUi.taskUi.taskFolderUi,
-                        color = if (taskDb.isToday) c.orange else c.indigo,
-                        modifier = Modifier
-                            .padding(end = 1.dp),
-                        onClick = {
-                            homeTaskUi.taskUi.updateTaskFolder(
-                                taskFolderDb = homeModeTaskFolder.taskFolderDb,
-                            )
-                        },
-                    )
-                }
             }
         },
     )

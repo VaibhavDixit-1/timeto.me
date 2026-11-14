@@ -14,7 +14,6 @@ object Cache {
     var noteFoldersDb = listOf<NoteFolderDb>()
     var kvDb = listOf<KvDb>()
     var tasksDb = listOf<TaskDb>()
-    var taskFoldersDbSorted = listOf<TaskFolderDb>()
     var eventsDb = listOf<EventDb>()
     var eventTemplatesDbSorted = listOf<EventTemplateDb>()
     var repeatingsDb = listOf<RepeatingDb>()
@@ -36,9 +35,9 @@ object Cache {
 
     ///
 
-    lateinit var todayTaskFolderDb: TaskFolderDb
-    lateinit var tomorrowTaskFolderDb: TaskFolderDb
-    lateinit var somedayTaskFolderDb: TaskFolderDb
+    val todayTaskScheduleUi: TaskScheduleUi get() = TaskScheduleUi.today
+    val tomorrowTaskScheduleUi: TaskScheduleUi get() = TaskScheduleUi.tomorrow
+    val somedayTaskScheduleUi: TaskScheduleUi get() = TaskScheduleUi.someday
 
     ///
 
@@ -74,18 +73,6 @@ object Cache {
 
         tasksDb = TaskDb.selectAsc()
         TaskDb.selectAscFlow().onEachExIn(scope) { tasksDb = it }
-
-        val taskFoldersDbSortedLocal = TaskFolderDb.selectAllSorted()
-        taskFoldersDbSorted = taskFoldersDbSortedLocal
-        taskFoldersDbSortedLocal.firstOrNull { it.isToday }?.let { todayTaskFolderDb = it }
-        taskFoldersDbSortedLocal.firstOrNull { it.isTomorrow }?.let { tomorrowTaskFolderDb = it }
-        taskFoldersDbSortedLocal.firstOrNull { it.isSomeday }?.let { somedayTaskFolderDb = it }
-        TaskFolderDb.selectAllSortedFlow().onEachExIn(scope) { taskFoldersDbSorted_ ->
-            taskFoldersDbSorted = taskFoldersDbSorted_
-            taskFoldersDbSorted_.firstOrNull { it.isToday }?.let { todayTaskFolderDb = it }
-            taskFoldersDbSorted_.firstOrNull { it.isTomorrow }?.let { tomorrowTaskFolderDb = it }
-            taskFoldersDbSorted_.firstOrNull { it.isSomeday }?.let { somedayTaskFolderDb = it }
-        }
 
         eventsDb = EventDb.selectAscByTime()
         EventDb.selectAscByTimeFlow().onEachExIn(scope) { eventsDb = it }

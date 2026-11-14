@@ -3,7 +3,7 @@ package me.timeto.shared.vm.home
 import me.timeto.shared.Cache
 import me.timeto.shared.DayStartOffsetUtils
 import me.timeto.shared.NoteFolderUi
-import me.timeto.shared.TaskFolderUi
+import me.timeto.shared.TaskScheduleUi
 import me.timeto.shared.TaskUi
 import me.timeto.shared.TextFeatures
 import me.timeto.shared.UnixTime
@@ -11,7 +11,6 @@ import me.timeto.shared.db.ActivityDb
 import me.timeto.shared.db.EventDb
 import me.timeto.shared.db.NoteFolderDb
 import me.timeto.shared.db.RepeatingDb
-import me.timeto.shared.db.TaskFolderDb
 import me.timeto.shared.textFeatures
 import me.timeto.shared.vm.home.tasks.HomeTasksItemUi
 import me.timeto.shared.vm.notes.NoteFormLogic
@@ -20,31 +19,28 @@ import me.timeto.shared.vm.task_form.TaskFormStrategy
 sealed class HomeMode {
 
     data class TaskFolder(
-        val taskFolderDb: TaskFolderDb,
+        val taskScheduleUi: TaskScheduleUi,
         val allTasksUi: List<TaskUi>,
         val allRepeatingsDb: List<RepeatingDb>,
         val allEventsDb: List<EventDb>,
-        val allTaskFoldersUi: List<TaskFolderUi>,
+        val allTaskFoldersUi: List<TaskScheduleUi>,
         val homeNoteFoldersUi: List<NoteFolderUi>,
     ) : HomeMode() {
 
         val addTaskActivityDb: ActivityDb =
-            taskFolderDb.selectActivityDbOrNullCached() ?: Cache.activitiesDb.first { it.isOther }
+            Cache.activitiesDb.first { it.isOther }
 
         val addTaskStrategy = TaskFormStrategy.NewTask(
             activityDb = addTaskActivityDb,
-            taskFolderDb = taskFolderDb,
+            taskScheduleUi = taskScheduleUi,
         )
 
         val homeTasksItemsUi: List<HomeTasksItemUi> = run {
             val listItemsUi = mutableListOf<HomeTasksItemUi>()
 
-            val taskFolderActivityId: Int? =
-                taskFolderDb.activity_id
             val tasksUi: List<HomeTasksItemUi.HomeTaskUi> = allTasksUi
                 .filter {
-                    (it.taskDb.folder_id == taskFolderDb.id) ||
-                            (taskFolderActivityId != null && taskFolderActivityId == it.tf.activityDb?.id)
+                    it.taskDb.scheduled_date == taskScheduleUi.scheduledDate
                 }
                 .map {
                     HomeTasksItemUi.HomeTaskUi(
@@ -71,7 +67,7 @@ sealed class HomeMode {
                 }
             listItemsUi.addAll(tasksUi)
 
-            if (taskFolderDb.isTomorrow) {
+            if (taskScheduleUi.isTomorrow) {
                 listItemsUi.addAll(
                     buildTomorrowItemsUi(
                         allRepeatingsDb = allRepeatingsDb,

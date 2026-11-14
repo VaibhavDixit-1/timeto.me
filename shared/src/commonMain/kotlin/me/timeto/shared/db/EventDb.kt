@@ -55,7 +55,7 @@ data class EventDb(
                     }
                     .forEach { event ->
                         TaskDb.insertWithValidation_transactionRequired(
-                            folder = Cache.todayTaskFolderDb,
+                            scheduledDate = Cache.todayTaskScheduleUi.scheduledDate,
                             text = event.prepTextForTask(),
                         )
                         db.eventQueries.deleteById(event.id)

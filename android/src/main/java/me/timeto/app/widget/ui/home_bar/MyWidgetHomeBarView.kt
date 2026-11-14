@@ -64,20 +64,20 @@ fun MyWidgetHomeBarView(
             )
         }
 
-        homeBarUi.taskFoldersUi.forEach { taskFolderUi ->
+        homeBarUi.taskFoldersUi.forEach { taskScheduleUi ->
             val activeFolderId: Int? =
-                (homeBarUi.homeMode as? HomeMode.TaskFolder)?.taskFolderDb?.id
+                (homeBarUi.homeMode as? HomeMode.TaskFolder)?.taskScheduleUi?.id
             MyWidgetHomeBarTaskFolderButton(
-                taskFolderUi = taskFolderUi,
+                taskScheduleUi = taskScheduleUi,
                 color = when {
-                    taskFolderUi.taskFolderDb.id != activeFolderId -> c.gray2
-                    else -> taskFolderUi.colorRgba.toColor()
+                    taskScheduleUi.id != activeFolderId -> c.gray2
+                    else -> taskScheduleUi.colorRgba.toColor()
                 },
                 glanceModifier = GlanceModifier,
                 onClickAction = MyWidgetOpenApp.buildAction(
                     context = context,
                     appAction = MyWidgetOpenApp.AppAction.OpenTaskFolder(
-                        taskFolderId = taskFolderUi.taskFolderDb.id,
+                        taskFolderId = taskScheduleUi.id,
                     ),
                 ),
             )

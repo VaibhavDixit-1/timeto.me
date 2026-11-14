@@ -14,7 +14,6 @@ import me.timeto.shared.db.ActivityDb
 import me.timeto.shared.db.ChecklistItemDb
 import me.timeto.shared.db.IntervalDb
 import me.timeto.shared.db.KvDb
-import me.timeto.shared.db.TaskFolderDb
 import me.timeto.shared.textFeatures
 import me.timeto.shared.vm.Vm
 import me.timeto.shared.vm.task_form.TaskFormStrategy
@@ -54,9 +53,8 @@ class HomeButtonsVm(
             ChecklistItemDb.anyChangeFlow(),
             ActivityDb.anyChangeFlow(),
             KvDb.anyChangeFlow(),
-            TaskFolderDb.anyChangeFlow(),
             TimeFlows.eachMinuteSecondsFlow,
-        ) { _, _, _, _, _, _ ->
+        ) { _, _, _, _, _ ->
             fullUpdate()
             // Видимо из-за использованния кешированных данных при
             // обновлении не все данные успевают обновиться в кеше.
@@ -125,12 +123,12 @@ class HomeButtonsVm(
                     newTaskTodayFormStrategy =
                         TaskFormStrategy.NewTask(
                             activityDb = activityDb,
-                            taskFolderDb = Cache.todayTaskFolderDb,
+                            taskScheduleUi = Cache.todayTaskScheduleUi,
                         ),
                     newTaskTomorrowFormStrategy =
                         TaskFormStrategy.NewTask(
                             activityDb = activityDb,
-                            taskFolderDb = Cache.tomorrowTaskFolderDb,
+                            taskScheduleUi = Cache.tomorrowTaskScheduleUi,
                         ),
                 )
 

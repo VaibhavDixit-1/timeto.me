@@ -1,0 +1,25 @@
+UPDATE TaskSq
+SET text = text || ' {{goal_' || (
+    SELECT TaskFolderSq.activity_id
+    FROM TaskFolderSq
+    WHERE TaskFolderSq.id = TaskSq.folder_id
+) || '}}'
+WHERE EXISTS (
+    SELECT 1
+    FROM TaskFolderSq
+    WHERE TaskFolderSq.id = TaskSq.folder_id
+      AND TaskFolderSq.activity_id IS NOT NULL
+)
+  AND instr(text, '{{goal_') = 0;
+
+UPDATE TaskSq
+SET scheduled_date = CAST(strftime('%s', 'now', 'localtime') / 86400 AS INTEGER)
+WHERE scheduled_date IS NULL AND folder_id = 1;
+
+UPDATE TaskSq
+SET scheduled_date = CAST(strftime('%s', 'now', 'localtime') / 86400 AS INTEGER) + 1
+WHERE scheduled_date IS NULL AND folder_id = 4;
+
+ALTER TABLE TaskSq ADD COLUMN project_id TEXT REFERENCES ProjectSq(id) ON DELETE SET NULL;
+ALTER TABLE TaskSq DROP COLUMN folder_id;
+DROP TABLE TaskFolderSq;

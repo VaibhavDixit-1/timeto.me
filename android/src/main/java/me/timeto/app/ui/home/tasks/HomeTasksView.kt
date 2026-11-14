@@ -31,9 +31,9 @@ fun HomeTasksView(
     val statusBarHeight: Dp =
         mainActivity.statusBarHeightFlow.collectAsState().value
 
-    if (!homeModeTaskFolder.taskFolderDb.isToday) {
+    if (!homeModeTaskFolder.taskScheduleUi.isToday) {
         Text(
-            text = homeModeTaskFolder.taskFolderDb.name,
+            text = homeModeTaskFolder.taskScheduleUi.name,
             modifier = Modifier
                 .padding(
                     top = statusBarHeight,

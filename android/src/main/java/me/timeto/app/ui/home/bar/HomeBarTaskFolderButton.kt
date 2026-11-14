@@ -12,12 +12,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import me.timeto.app.R
 import me.timeto.app.ui.symbol.SymbolView
-import me.timeto.shared.TaskFolderUi
+import me.timeto.shared.TaskScheduleUi
 import me.timeto.shared.vm.home.bar.HomeBarAnimate
 
 @Composable
 fun HomeBarTaskFolderButton(
-    taskFolderUi: TaskFolderUi,
+    taskScheduleUi: TaskScheduleUi,
     color: Color,
     modifier: Modifier,
     onClick: () -> Unit,
@@ -28,7 +28,7 @@ fun HomeBarTaskFolderButton(
     LaunchedEffect(Unit) {
         HomeBarAnimate.flow.collect { homeBarAnimate ->
             if ((homeBarAnimate is HomeBarAnimate.TaskFolder) &&
-                (homeBarAnimate.taskFolderId == taskFolderUi.taskFolderDb.id)
+                (homeBarAnimate.taskFolderId == taskScheduleUi.id)
             ) {
                 homeBarButtonAnimate(scaleAnimation)
             }
@@ -39,7 +39,7 @@ fun HomeBarTaskFolderButton(
         onClick = onClick,
         modifier = modifier,
     ) {
-        if (taskFolderUi.taskFolderDb.isToday) {
+        if (taskScheduleUi.isToday) {
             Icon(
                 painterResource(id = R.drawable.ms_wb_sunny_fill),
                 contentDescription = "Today",
@@ -48,7 +48,7 @@ fun HomeBarTaskFolderButton(
                     .size(homeBarIconSize)
                     .scale(scaleAnimation.value),
             )
-        } else if (taskFolderUi.taskFolderDb.isTomorrow) {
+        } else if (taskScheduleUi.isTomorrow) {
             Icon(
                 painterResource(id = R.drawable.ms_dark_mode_fill),
                 contentDescription = "Tomorrow",
@@ -59,7 +59,7 @@ fun HomeBarTaskFolderButton(
             )
         } else {
             SymbolView(
-                symbol = taskFolderUi.symbol,
+                symbol = taskScheduleUi.symbol,
                 color = color,
                 letterSize = homeBarLetterSize,
                 iconSize = homeBarIconSize,

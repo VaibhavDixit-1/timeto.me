@@ -13,7 +13,6 @@ import dbsq.NoteSq
 import dbsq.ProjectSq
 import dbsq.RepeatingSQ
 import dbsq.ShortcutSQ
-import dbsq.TaskFolderSq
 import dbsq.TaskSq
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
@@ -72,13 +71,7 @@ internal fun initKmp(
         ShortcutSQAdapter = ShortcutSQ.Adapter(
             IntColumnAdapter,
         ),
-        TaskFolderSqAdapter = TaskFolderSq.Adapter(
-            IntColumnAdapter,
-            IntColumnAdapter,
-            IntColumnAdapter,
-        ),
         TaskSqAdapter = TaskSq.Adapter(
-            IntColumnAdapter,
             IntColumnAdapter,
             IntColumnAdapter,
         ),

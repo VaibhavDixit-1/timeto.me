@@ -2,7 +2,6 @@ package me.timeto.shared
 
 import me.timeto.shared.db.IntervalDb
 import me.timeto.shared.db.TaskDb
-import me.timeto.shared.db.TaskFolderDb
 
 data class TaskUi(
     val taskDb: TaskDb,
@@ -11,22 +10,14 @@ data class TaskUi(
     val tf: TextFeatures =
         taskDb.text.textFeatures()
 
-    val taskFolderUi: TaskFolderUi = run {
-        val taskFolderDb: TaskFolderDb =
-            taskDb.selectTaskFolderDbCached()
-        TaskFolderUi(taskFolderDb, taskFolderDb.selectActivityDbOrNullCached())
-    }
+    val taskScheduleUi: TaskScheduleUi = TaskScheduleUi.forDate(taskDb.scheduled_date)
 
     val activityUi: ActivityUi? =
         tf.activityDb?.let { ActivityUi(it) }
 
-    fun updateTaskFolder(taskFolderDb: TaskFolderDb) {
+    fun updateTaskFolder(taskScheduleUi: TaskScheduleUi) {
         launchExIo {
-            taskDb.updateFolder(
-                taskFolderDb = taskFolderDb,
-                updateFolderActivity = true,
-                replaceIfTmrw = true,
-            )
+            taskDb.updateScheduledDate(taskScheduleUi.scheduledDate)
         }
     }
 

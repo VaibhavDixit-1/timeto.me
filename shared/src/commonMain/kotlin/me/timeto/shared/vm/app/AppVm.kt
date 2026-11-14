@@ -47,22 +47,6 @@ class AppVm : Vm<AppVm.State>() {
                 activityDb.updateGoal(ActivityDb.GoalType.Timer(seconds = oldTimer))
             }
 
-            // todo remove migration starts July 2026
-            val allTaskFolders = TaskFolderDb.selectAllSorted()
-            if (!allTaskFolders.any { it.isTomorrow })
-                TaskFolderDb.insertNoValidation(id = TaskFolderDb.ID_TOMORROW, sort = 2, activityDb = null, name = "Tomorrow", symbol = Symbol.Icon.IconEnum.moon.toIcon())
-            if (!allTaskFolders.any { it.isSomeday }) {
-                val smday = allTaskFolders.firstOrNull { it.name.lowercase() == "smday" }
-                if (smday != null) {
-                    db.transaction {
-                        db.taskFolderQueries.updateIdTodoRemove(newId = TaskFolderDb.ID_SOMEDAY, oldId = smday.id)
-                        db.taskQueries.updateFolderIdTodoRemove(newFolderId = TaskFolderDb.ID_SOMEDAY, oldFolderId = smday.id)
-                    }
-                } else {
-                    TaskFolderDb.insertNoValidation(id = TaskFolderDb.ID_SOMEDAY, sort = 3, activityDb = null, name = "Someday", symbol = Symbol.Icon.IconEnum.inbox.toIcon())
-                }
-            }
-
             state.update { it.copy(isAppReady = true) }
 
             ///
@@ -135,7 +119,7 @@ private fun performShortcutForInterval(
 ///
 
 private suspend fun syncTomorrow(todayWithDayStartOffset: Int) {
-    val todayFolder: TaskFolderDb = TaskFolderDb.selectAllSorted().first { it.isToday }
+    val todayDate = UnixTime.byLocalDay(todayWithDayStartOffset).localDay
     val dayStartOffsetSeconds: Int = DayStartOffsetUtils.getOffsetSeconds()
     Cache.tasksDb
         .filter { it.isTomorrow }
@@ -146,42 +130,13 @@ private suspend fun syncTomorrow(todayWithDayStartOffset: Int) {
             ) < todayWithDayStartOffset
         }
         .forEach { taskDb ->
-            launchExIo {
-                taskDb.updateFolder(
-                    taskFolderDb = todayFolder,
-                    updateFolderActivity = true,
-                    replaceIfTmrw = false, // No matter
-                )
-            }
+            taskDb.updateScheduledDate(todayDate)
         }
 }
 
 ///
 
 private suspend fun fillInitData() {
-    TaskFolderDb.insertNoValidation(
-        id = TaskFolderDb.ID_TODAY,
-        sort = 1,
-        activityDb = null,
-        name = "Today",
-        symbol = Symbol.Icon.IconEnum.sun.toIcon(),
-    )
-    TaskFolderDb.insertNoValidation(
-        id = TaskFolderDb.ID_TOMORROW,
-        sort = 2,
-        activityDb = null,
-        name = "Tomorrow",
-        symbol = Symbol.Icon.IconEnum.moon.toIcon(),
-    )
-    TaskFolderDb.insertNoValidation(
-        id = TaskFolderDb.ID_SOMEDAY,
-        sort = 3,
-        activityDb = null,
-        name = "Someday",
-        symbol = Symbol.Icon.IconEnum.inbox.toIcon(),
-    )
-
-
     val initIntervalDb = addOtherActivity().startInterval()
 
     Cache.fillLateInit(initIntervalDb, initIntervalDb) // To 100% ensure

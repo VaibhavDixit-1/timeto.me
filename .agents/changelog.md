@@ -48,3 +48,5 @@ demo data, Apple targets. Build passes both flavors. See `removed.md` for full l
 - Removed unused Android build flavors and output naming in checkpoint `8789d22`; `./gradlew assembleDebug` could not be confirmed here because `local.properties` points to a missing Android SDK (and the configured JAVA_HOME is stale).
 ## 2026-11-15 — `work` — Item 2
 - Added UUID-backed Project storage and backup/restore support in migration 28. SQLDelight interface generation passed; migration verification is blocked by existing syntax in `1.sqm`, and Android assembly is blocked by the missing SDK configured in `local.properties`.
+## 2026-11-15 — `work` — Item 3
+- Replaced `Task.folder_id` and stored task folders with nullable `scheduled_date` and `project_id`, migrated old Today/Tomorrow dates and custom-folder activity links, and switched task/home/widget forms to computed date buckets. Kept legacy backup restore compatible. SQLDelight interface generation passed; Android assembly remains blocked by the missing SDK configured in `local.properties`.

@@ -97,14 +97,14 @@ fun HomeTaskStaStartView(
             )
         }
 
-        homeTaskUi.staTaskFoldersUi.forEach { staTaskFolderUi ->
+        homeTaskUi.staTaskFoldersUi.forEach { staTaskScheduleUi ->
             HomeBarTaskFolderButton(
-                taskFolderUi = staTaskFolderUi.taskFolderUi,
-                color = if (staTaskFolderUi.isSelected) c.white else c.secondaryText,
+                taskScheduleUi = staTaskScheduleUi.taskScheduleUi,
+                color = if (staTaskScheduleUi.isSelected) c.white else c.secondaryText,
                 modifier = Modifier,
                 onClick = {
                     resetSta {
-                        staTaskFolderUi.onTap()
+                        staTaskScheduleUi.onTap()
                     }
                 },
             )

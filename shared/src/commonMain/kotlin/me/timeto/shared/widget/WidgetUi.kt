@@ -3,7 +3,7 @@ package me.timeto.shared.widget
 import me.timeto.shared.Cache
 import me.timeto.shared.IntervalUi
 import me.timeto.shared.NoteFolderUi
-import me.timeto.shared.TaskFolderUi
+import me.timeto.shared.TaskScheduleUi
 import me.timeto.shared.TaskUi
 import me.timeto.shared.TextFeatures
 import me.timeto.shared.TimerStateUi
@@ -13,7 +13,6 @@ import me.timeto.shared.db.EventDb
 import me.timeto.shared.db.NoteFolderDb
 import me.timeto.shared.db.RepeatingDb
 import me.timeto.shared.db.TaskDb
-import me.timeto.shared.db.TaskFolderDb
 import me.timeto.shared.vm.home.HomeMode
 import me.timeto.shared.vm.home.HomeModePrototype
 import me.timeto.shared.vm.home.bar.HomeBarUi
@@ -38,15 +37,13 @@ data class WidgetUi(
         ): WidgetUi {
 
             val homeModePrototype: HomeModePrototype = HomeModePrototype.TaskFolder(
-                taskFolderDb = Cache.todayTaskFolderDb,
+                taskScheduleUi = Cache.todayTaskScheduleUi,
             )
 
             val allTasksUi: List<TaskUi> = TaskDb.selectAsc().map { TaskUi(it) }
             val allRepeatingsDb: List<RepeatingDb> = RepeatingDb.selectAsc()
             val allEventsDb: List<EventDb> = EventDb.selectAscByTime()
-            val allTaskFoldersUi: List<TaskFolderUi> = TaskFolderDb.selectAllSorted().map {
-                TaskFolderUi(it, it.selectActivityDbOrNullCached())
-            }
+            val allTaskFoldersUi: List<TaskScheduleUi> = TaskScheduleUi.all
             val homeNoteFoldersUi: List<NoteFolderUi> = NoteFolderDb.selectAllSorted()
                 .filter { it.onHome }
                 .map { NoteFolderUi(it) }
@@ -63,7 +60,7 @@ data class WidgetUi(
 
             val homeMode: HomeMode = when (homeModePrototype) {
                 is HomeModePrototype.TaskFolder -> HomeMode.TaskFolder(
-                    taskFolderDb = homeModePrototype.taskFolderDb,
+                    taskScheduleUi = homeModePrototype.taskScheduleUi,
                     allTasksUi = allTasksUi,
                     allRepeatingsDb = allRepeatingsDb,
                     allEventsDb = allEventsDb,

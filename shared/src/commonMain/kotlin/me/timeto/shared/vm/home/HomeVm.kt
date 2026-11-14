@@ -36,7 +36,7 @@ class HomeVm : Vm<HomeVm.State>() {
         val notificationsPermissionUi: NotificationsPermissionUi?,
         val allRepeatingsDb: List<RepeatingDb>,
         val allEventsDb: List<EventDb>,
-        val allTaskFoldersUi: List<TaskFolderUi>,
+        val allTaskFoldersUi: List<TaskScheduleUi>,
         val homeNoteFoldersUi: List<NoteFolderUi>,
         val homeModePrototype: HomeModePrototype,
         val idToUpdate: Long,
@@ -78,12 +78,12 @@ class HomeVm : Vm<HomeVm.State>() {
 
         val widgetNewTaskFormLogic = TaskFormStrategy.NewTask(
             activityDb = Cache.activitiesDb.first { it.isOther },
-            taskFolderDb = Cache.todayTaskFolderDb,
+            taskScheduleUi = Cache.todayTaskScheduleUi,
         )
 
         val homeMode: HomeMode = when (homeModePrototype) {
             is HomeModePrototype.TaskFolder -> HomeMode.TaskFolder(
-                taskFolderDb = homeModePrototype.taskFolderDb,
+                taskScheduleUi = homeModePrototype.taskScheduleUi,
                 allTasksUi = allTasksUi,
                 allRepeatingsDb = allRepeatingsDb,
                 allEventsDb = allEventsDb,
@@ -163,14 +163,12 @@ class HomeVm : Vm<HomeVm.State>() {
             notificationsPermissionUi = null, // todo init data
             allRepeatingsDb = Cache.repeatingsDb,
             allEventsDb = Cache.eventsDb,
-            allTaskFoldersUi = Cache.taskFoldersDbSorted.map {
-                TaskFolderUi(it, it.selectActivityDbOrNullCached())
-            },
+            allTaskFoldersUi = TaskScheduleUi.all,
             homeNoteFoldersUi = Cache.noteFoldersDb
                 .map { NoteFolderUi(it) }
                 .filter { it.noteFolderDb.onHome },
             homeModePrototype = HomeModePrototype.TaskFolder(
-                taskFolderDb = Cache.todayTaskFolderDb,
+                taskScheduleUi = Cache.todayTaskScheduleUi,
             ),
             idToUpdate = 0,
         )
@@ -186,7 +184,6 @@ class HomeVm : Vm<HomeVm.State>() {
             RepeatingDb.selectAscFlow(),
             EventDb.selectAscByTimeFlow(),
             TaskDb.selectAscFlow(),
-            TaskFolderDb.selectAllSortedFlow(),
             NoteFolderDb.selectAllSortedFlow(),
         ) { lastIntervalDb,
             activitiesDb,
@@ -194,7 +191,6 @@ class HomeVm : Vm<HomeVm.State>() {
             allRepeatingsDb,
             allEventsDb,
             allTasksDb,
-            allTaskFoldersDb,
             allNoteFoldersDb ->
 
             val notificationsPermissionUi: NotificationsPermissionUi? = when (notificationsPermission) {
@@ -218,18 +214,13 @@ class HomeVm : Vm<HomeVm.State>() {
                     allRepeatingsDb = allRepeatingsDb,
                     allEventsDb = allEventsDb,
                     allTasksUi = allTasksDb.map { it.toUi() },
-                    allTaskFoldersUi = allTaskFoldersDb.map { taskFolderDb ->
-                        TaskFolderUi(
-                            taskFolderDb = taskFolderDb,
-                            activityDb = activitiesDb.firstOrNull { it.id == taskFolderDb.activity_id },
-                        )
-                    },
+                    allTaskFoldersUi = TaskScheduleUi.all,
                     homeNoteFoldersUi = allNoteFoldersDb
                         .map { NoteFolderUi(it) }
                         .filter { it.noteFolderDb.onHome },
                     homeModePrototype =
                         if (isNewInterval)
-                            HomeModePrototype.TaskFolder(Cache.todayTaskFolderDb)
+                            HomeModePrototype.TaskFolder(Cache.todayTaskScheduleUi)
                         else
                             state.homeModePrototype,
                 )
@@ -260,17 +251,16 @@ class HomeVm : Vm<HomeVm.State>() {
         }
     }
 
-    fun updateTaskFolder(taskFolderUi: TaskFolderUi) {
+    fun updateTaskFolder(taskScheduleUi: TaskScheduleUi) {
         state.update {
-            it.copy(homeModePrototype = HomeModePrototype.TaskFolder(taskFolderUi.taskFolderDb))
+            it.copy(homeModePrototype = HomeModePrototype.TaskFolder(taskScheduleUi))
         }
     }
 
     fun updateTaskFolderById(taskFolderId: Int) {
-        val taskFolderUi: TaskFolderUi = Cache.taskFoldersDbSorted
+        val taskScheduleUi: TaskScheduleUi = TaskScheduleUi.all
             .first { it.id == taskFolderId }
-            .let { TaskFolderUi(it, it.selectActivityDbOrNullCached()) }
-        updateTaskFolder(taskFolderUi)
+        updateTaskFolder(taskScheduleUi)
     }
 
     fun updateNoteFolder(noteFolderUi: NoteFolderUi) {
@@ -287,12 +277,7 @@ class HomeVm : Vm<HomeVm.State>() {
     }
 
     fun setTodayTaskFolder() {
-        updateTaskFolder(
-            TaskFolderUi(
-                taskFolderDb = Cache.todayTaskFolderDb,
-                activityDb = null, // Always null for today
-            )
-        )
+        updateTaskFolder(TaskScheduleUi.today)
     }
 
     fun upListsContainerSize(

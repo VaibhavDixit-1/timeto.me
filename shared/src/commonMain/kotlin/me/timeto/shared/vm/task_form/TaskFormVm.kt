@@ -13,10 +13,8 @@ import me.timeto.shared.textFeatures
 import me.timeto.shared.toTimerHintNote
 import me.timeto.shared.DialogsManager
 import me.timeto.shared.HomeButtonSort
-import me.timeto.shared.TaskFolderUi
 import me.timeto.shared.UiException
 import me.timeto.shared.db.ActivityDb
-import me.timeto.shared.db.TaskFolderDb
 import me.timeto.shared.vm.Vm
 
 class TaskFormVm(
@@ -28,6 +26,7 @@ class TaskFormVm(
         val doneText: String,
         val textFeatures: TextFeatures,
         val settingsLogic: SettingsLogic,
+        val scheduledDate: Int?,
     ) {
 
         val text: String =
@@ -78,29 +77,11 @@ class TaskFormVm(
                     strategy.taskDb.text.textFeatures()
             },
             settingsLogic = run {
-                val taskFolderDb: TaskFolderDb = when (strategy) {
-                    is TaskFormStrategy.NewTask -> strategy.taskFolderDb
-                    is TaskFormStrategy.EditTask -> strategy.taskDb.selectTaskFolderDbCached()
-                }
-                val taskFolderActivityDb: ActivityDb? =
-                    taskFolderDb.selectActivityDbOrNullCached()
-                if (taskFolderActivityDb != null) {
-                    SettingsLogic.FixedTaskFolderUi(
-                        taskFolderDb = taskFolderDb,
-                        selectedHintUi = when {
-                            taskFolderDb.isToday ->
-                                SettingsLogic.FixedTaskFolderUi.TaskFolderHintUi.today
-                            taskFolderDb.isTomorrow ->
-                                SettingsLogic.FixedTaskFolderUi.TaskFolderHintUi.tomorrow
-                            else ->
-                                null
-                        },
-                    )
-                } else {
-                    SettingsLogic.ActivitiesUi(
-                        activitiesUi = Cache.activitiesDb.activitiesUiSorted(),
-                    )
-                }
+                SettingsLogic.ActivitiesUi(activitiesUi = Cache.activitiesDb.activitiesUiSorted())
+            },
+            scheduledDate = when (strategy) {
+                is TaskFormStrategy.NewTask -> strategy.taskScheduleUi.scheduledDate
+                is TaskFormStrategy.EditTask -> strategy.taskDb.scheduled_date
             },
         )
     )
@@ -119,6 +100,10 @@ class TaskFormVm(
 
     fun setSessionLogic(sessionLogic: SettingsLogic) {
         state.update { it.copy(settingsLogic = sessionLogic) }
+    }
+
+    fun setScheduledDate(scheduledDate: Int?) {
+        state.update { it.copy(scheduledDate = scheduledDate) }
     }
 
     fun setTimer(seconds: Int) {
@@ -158,15 +143,9 @@ class TaskFormVm(
                 state.value.settingsLogic
             when (strategy) {
                 is TaskFormStrategy.NewTask -> {
-                    val taskFolderDb: TaskFolderDb = when (settingsLogic) {
-                        is SettingsLogic.FixedTaskFolderUi ->
-                            settingsLogic.selectedHintUi?.taskFolderUi?.taskFolderDb ?: settingsLogic.taskFolderDb
-                        is SettingsLogic.ActivitiesUi ->
-                            strategy.taskFolderDb
-                    }
                     TaskDb.insertWithValidation(
                         text = textWithFeatures,
-                        folder = taskFolderDb,
+                        scheduledDate = state.value.scheduledDate,
                     )
                 }
                 is TaskFormStrategy.EditTask -> {
@@ -174,17 +153,7 @@ class TaskFormVm(
                     taskDb.updateTextWithValidation(
                         newText = textWithFeatures,
                     )
-                    if (settingsLogic is SettingsLogic.FixedTaskFolderUi) {
-                        val hintTaskFolderDb: TaskFolderDb? =
-                            settingsLogic.selectedHintUi?.taskFolderUi?.taskFolderDb
-                        if (hintTaskFolderDb != null && hintTaskFolderDb.id != taskDb.id) {
-                            taskDb.updateFolder(
-                                taskFolderDb = hintTaskFolderDb,
-                                updateFolderActivity = true, // No matter for today/tomorrow
-                                replaceIfTmrw = true,
-                            )
-                        }
-                    }
+                    taskDb.updateScheduledDate(state.value.scheduledDate)
                 }
             }
             onUi {
@@ -219,41 +188,6 @@ class TaskFormVm(
     ///
 
     sealed class SettingsLogic {
-
-        data class FixedTaskFolderUi(
-            val taskFolderDb: TaskFolderDb,
-            val selectedHintUi: TaskFolderHintUi?,
-        ) : SettingsLogic() {
-
-            val title: String = run {
-                val activityDb: ActivityDb? =
-                    taskFolderDb.selectActivityDbOrNullCached()
-                if (activityDb != null)
-                    return@run activityDb.name.textFeatures().textNoFeatures
-                taskFolderDb.name
-            }
-
-            val taskFolderHintsUi: List<TaskFolderHintUi> = listOf(
-                TaskFolderHintUi.today,
-                TaskFolderHintUi.tomorrow,
-            )
-
-            fun buildWithNewHint(hintUi: TaskFolderHintUi): FixedTaskFolderUi =
-                copy(
-                    selectedHintUi =
-                        if (hintUi.taskFolderUi.taskFolderDb.id == selectedHintUi?.taskFolderUi?.taskFolderDb?.id) null
-                        else hintUi
-                )
-
-            ///
-
-            enum class TaskFolderHintUi(
-                val taskFolderUi: TaskFolderUi,
-            ) {
-                today(TaskFolderUi(Cache.todayTaskFolderDb, null)),
-                tomorrow(TaskFolderUi(Cache.tomorrowTaskFolderDb, null))
-            }
-        }
 
         data class ActivitiesUi(
             val activitiesUi: List<ActivityUi>,

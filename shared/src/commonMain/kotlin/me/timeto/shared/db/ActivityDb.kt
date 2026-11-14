@@ -292,10 +292,6 @@ data class ActivityDb(
     // todo remove from repeatings
     @Throws(UiException::class, CancellationException::class)
     suspend fun deleteWithValidation(): Unit = dbIo {
-        val taskFolderDb: TaskFolderDb? =
-            TaskFolderDb.selectAllSorted().firstOrNull { it.activity_id == id }
-        if (taskFolderDb != null)
-            throw UiException("Please remove ${taskFolderDb.name} tasks folder first")
         db.transaction {
             if (type_id == Type.other.id)
                 throw UiException("It's impossible to delete \"Other\" activity")
@@ -303,10 +299,23 @@ data class ActivityDb(
                 oldParentId = id,
                 newParentId = parent_id,
             )
+            val replacementActivityId = parent_id
+                ?: selectAllSync().first { it.type_id == Type.other.id }.id
             IntervalDb.updateActivitySync(
                 oldActivityId = id,
-                newActivityId = parent_id ?: selectAllSync().first { it.type_id == Type.other.id }.id,
+                newActivityId = replacementActivityId,
             )
+            db.taskQueries.selectAsc().executeAsList().forEach { task ->
+                val textFeatures = task.text.textFeatures()
+                if (textFeatures.activityDb?.id == id) {
+                    db.taskQueries.updateTextById(
+                        text = textFeatures.copy(
+                            activityDb = selectAllSync().first { it.id == replacementActivityId },
+                        ).textWithFeatures(),
+                        id = task.id,
+                    )
+                }
+            }
             db.activityQueries.deleteById(id)
         }
     }

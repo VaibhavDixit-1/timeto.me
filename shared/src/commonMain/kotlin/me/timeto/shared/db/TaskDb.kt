@@ -5,33 +5,33 @@ import dbsq.TaskSq
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.jsonArray
-import me.timeto.shared.Cache
+import kotlinx.serialization.json.jsonPrimitive
 import me.timeto.shared.TextFeatures
 import me.timeto.shared.TimerTimeParser
-import me.timeto.shared.launchExIo
+import me.timeto.shared.UnixTime
 import me.timeto.shared.backups.Backupable__Holder
 import me.timeto.shared.backups.Backupable__Item
 import me.timeto.shared.getInt
 import me.timeto.shared.getIntOrNull
 import me.timeto.shared.getString
+import me.timeto.shared.getStringOrNull
+import me.timeto.shared.launchExIo
+import me.timeto.shared.textFeatures
 import me.timeto.shared.time
 import me.timeto.shared.toJsonArray
-import me.timeto.shared.textFeatures
 import me.timeto.shared.UiException
 import me.timeto.shared.TaskUi
 import kotlin.math.max
 
 data class TaskDb(
     val id: Int,
-    val folder_id: Int,
     val text: String,
     val scheduled_date: Int? = null,
+    val project_id: String? = null,
 ) : Backupable__Item {
 
     companion object : Backupable__Holder {
-
-        fun anyChangeFlow(): Flow<*> =
-            db.taskQueries.anyChange().asFlow()
+        fun anyChangeFlow(): Flow<*> = db.taskQueries.anyChange().asFlow()
 
         suspend fun selectAsc(): List<TaskDb> = dbIo {
             db.taskQueries.selectAsc().asList { toDb() }
@@ -44,45 +44,36 @@ data class TaskDb(
             db.taskQueries.selectById(id).executeAsOneOrNull()?.toDb()
         }
 
-        //
-        // Insert
-
         suspend fun insertWithValidation(
             text: String,
-            folder: TaskFolderDb,
+            scheduledDate: Int? = UnixTime().localDay,
+            projectId: String? = null,
         ): Unit = dbIo {
             db.transaction {
-                insertWithValidation_transactionRequired(
-                    folder = folder,
-                    text = text,
-                )
+                insertWithValidation_transactionRequired(text, scheduledDate, projectId)
             }
         }
 
         fun insertWithValidation_transactionRequired(
-            folder: TaskFolderDb,
             text: String,
+            scheduledDate: Int? = UnixTime().localDay,
+            projectId: String? = null,
         ): Int {
-            val newId = getNextId_ioRequired()
+            val newId = max(
+                time(),
+                db.taskQueries.selectDesc(limit = 1).executeAsOneOrNull()?.id?.plus(1) ?: 0,
+            )
             db.taskQueries.insert(
                 id = newId,
-                folder_id = folder.id,
                 text = validateText(text),
-                scheduled_date = null,
+                scheduled_date = scheduledDate,
+                project_id = projectId,
             )
             return newId
         }
 
-        private fun getNextId_ioRequired(): Int = max(
-            time(),
-            db.taskQueries.selectDesc(limit = 1).executeAsOneOrNull()?.id?.plus(1) ?: 0
-        )
-
-        //////
-
         private fun validateText(textToValidate: String): String {
             var textFeatures = textToValidate.textFeatures()
-
             val timeParser = TimerTimeParser.parse(textFeatures.textNoFeatures)
             if (timeParser != null) {
                 textFeatures = textFeatures.copy(
@@ -90,37 +81,50 @@ data class TaskDb(
                     textNoFeatures = textFeatures.textNoFeatures.replace(timeParser.match, ""),
                 )
             }
-
             val validatedText = textFeatures.textWithFeatures()
-            if (validatedText.isEmpty())
-                throw UiException("Empty text")
+            if (validatedText.isEmpty()) throw UiException("Empty text")
             return validatedText
         }
-
-        //
-        // Backupable Holder
 
         override fun backupable__getAll(): List<Backupable__Item> =
             db.taskQueries.selectAsc().asList { toDb() }
 
         override fun backupable__restore(json: JsonElement) {
             val j = json.jsonArray
-            db.taskQueries.insert(
-                id = j.getInt(0),
-                folder_id = j.getInt(1),
-                text = j.getString(2),
-                scheduled_date = j.getOrNull(3)?.let { j.getIntOrNull(3) },
-            )
+            if (j[1].jsonPrimitive.isString) {
+                db.taskQueries.insert(
+                    id = j.getInt(0),
+                    text = j.getString(1),
+                    scheduled_date = j.getIntOrNull(2),
+                    project_id = j.getStringOrNull(3),
+                )
+            } else {
+                val folderId = j.getInt(1)
+                val oldScheduledDate = j.getIntOrNull(3)
+                val migratedDate = oldScheduledDate ?: when (folderId) {
+                    1 -> UnixTime().localDay
+                    4 -> UnixTime().localDay + 1
+                    else -> null
+                }
+                db.taskQueries.insert(
+                    id = j.getInt(0),
+                    text = j.getString(2),
+                    scheduled_date = migratedDate,
+                    project_id = null,
+                )
+            }
         }
     }
 
-    val isToday: Boolean =
-        folder_id == TaskFolderDb.ID_TODAY
+    val isToday: Boolean
+        get() = scheduled_date == UnixTime().localDay
 
-    val isTomorrow: Boolean =
-        folder_id == TaskFolderDb.ID_TOMORROW
+    val isTomorrow: Boolean
+        get() = scheduled_date == UnixTime().localDay + 1
 
-    // todo remove?
+    val isSomeday: Boolean
+        get() = scheduled_date == null
+
     fun toUi() = TaskUi(this)
 
     suspend fun startInterval(
@@ -136,24 +140,13 @@ data class TaskDb(
         }
     }
 
-    suspend fun startTimer(
-        seconds: Int,
-        activityDb: ActivityDb,
-    ): Unit = dbIo {
-        startInterval(
-            tfTimerType = TextFeatures.TimerType.Timer(seconds = seconds),
-            activityDb = activityDb,
-        )
-    }
-
     fun startIntervalForUi(
         ifJustStarted: () -> Unit,
         ifTimerNeeded: () -> Unit,
     ) {
-        val tf: TextFeatures = this.text.textFeatures()
+        val tf: TextFeatures = text.textFeatures()
         val activityDb: ActivityDb? = tf.activityDb
         val tfTimerType: TextFeatures.TimerType? = tf.timerType
-
         if (activityDb != null) {
             launchExIo {
                 startInterval(
@@ -164,77 +157,38 @@ data class TaskDb(
             }
             return
         }
-
         ifTimerNeeded()
     }
 
-    fun selectTaskFolderDbCached(): TaskFolderDb {
-        return Cache.taskFoldersDbSorted.first { it.id == folder_id }
-    }
-
     suspend fun updateTextWithValidation(newText: String): Unit = dbIo {
-        db.taskQueries.updateTextById(
-            id = id, text = validateText(newText)
-        )
+        db.taskQueries.updateTextById(id = id, text = validateText(newText))
     }
 
     suspend fun updateScheduledDate(newDate: Int?): Unit = dbIo {
-        db.taskQueries.updateScheduledDateById(
-            id = id,
-            scheduled_date = newDate,
-        )
+        db.taskQueries.updateScheduledDateById(id = id, scheduled_date = newDate)
     }
 
-    suspend fun updateFolder(
-        taskFolderDb: TaskFolderDb,
-        updateFolderActivity: Boolean,
-        replaceIfTmrw: Boolean,
-    ): Unit = dbIo {
-        db.transaction {
-            db.taskQueries.updateFolderIdById(
-                id = id,
-                folder_id = taskFolderDb.id,
-            )
-            if (updateFolderActivity) {
-                val activityDb: ActivityDb? =
-                    taskFolderDb.selectActivityDbOrNullCached()
-                if (activityDb != null)
-                    db.taskQueries.updateTextById(
-                        id = id,
-                        text = text.textFeatures().copy(activityDb = activityDb).textWithFeatures(),
-                    )
-            }
-            // To know which day the task moved to "Tomorrow"
-            if (replaceIfTmrw && taskFolderDb.isTomorrow) {
-                db.taskQueries.updateId(
-                    oldId = id,
-                    newId = getNextId_ioRequired(),
-                )
-            }
-        }
+    suspend fun updateProject(newProjectId: String?): Unit = dbIo {
+        db.taskQueries.updateProjectById(project_id = newProjectId, id = id)
     }
 
     suspend fun delete(): Unit = dbIo {
         db.taskQueries.deleteById(id)
     }
 
-    //
-    // Backupable Item
-
-    override fun backupable__getId(): String =
-        id.toString()
+    override fun backupable__getId(): String = id.toString()
 
     override fun backupable__backup(): JsonElement = listOf(
-        id, folder_id, text, scheduled_date,
+        id, text, scheduled_date, project_id,
     ).toJsonArray()
 
     override fun backupable__update(json: JsonElement) {
         val j = json.jsonArray
         db.taskQueries.updateById(
             id = j.getInt(0),
-            folder_id = j.getInt(1),
-            text = j.getString(2),
-            scheduled_date = j.getOrNull(3)?.let { j.getIntOrNull(3) },
+            text = j.getString(1),
+            scheduled_date = j.getIntOrNull(2),
+            project_id = j.getStringOrNull(3),
         )
     }
 
@@ -245,7 +199,7 @@ data class TaskDb(
 
 private fun TaskSq.toDb() = TaskDb(
     id = id,
-    folder_id = folder_id,
     text = text,
     scheduled_date = scheduled_date,
+    project_id = project_id,
 )

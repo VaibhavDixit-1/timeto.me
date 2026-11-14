@@ -1,7 +1,7 @@
 package me.timeto.shared.vm.home.tasks
 
 import me.timeto.shared.NoteFolderUi
-import me.timeto.shared.TaskFolderUi
+import me.timeto.shared.TaskScheduleUi
 import me.timeto.shared.TaskUi
 import me.timeto.shared.TextFeatures
 import me.timeto.shared.UnixTime
@@ -13,16 +13,16 @@ sealed class HomeTasksItemUi(
 
     data class HomeTaskUi(
         val taskUi: TaskUi,
-        val allTaskFoldersUi: List<TaskFolderUi>,
+        val allTaskFoldersUi: List<TaskScheduleUi>,
         val homeNoteFoldersUi: List<NoteFolderUi>,
     ) : HomeTasksItemUi(id = "HomeTaskUi_${taskUi.taskDb.id}") {
 
         val text: String =
             taskUi.tf.textUi()
 
-        val staTaskFoldersUi: List<HomeTaskStaTaskFolderUi> = allTaskFoldersUi
+        val staTaskFoldersUi: List<HomeTaskStaTaskScheduleUi> = allTaskFoldersUi
             .homeTasksFoldersSorted()
-            .map { HomeTaskStaTaskFolderUi(taskUi, it) }
+            .map { HomeTaskStaTaskScheduleUi(taskUi, it) }
 
         val staNoteFoldersUi: List<HomeTaskStaNoteFolderUi> = homeNoteFoldersUi
             .map { HomeTaskStaNoteFolderUi(taskUi.taskDb, it) }

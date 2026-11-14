@@ -24,14 +24,14 @@ import me.timeto.app.ui.home.tasks.homeTasksInnerHPadding
 import me.timeto.app.ui.home.tasks.homeTasksOuterHPadding
 import me.timeto.app.ui.notes.NoteFormFs
 import me.timeto.shared.NoteFolderUi
-import me.timeto.shared.TaskFolderUi
+import me.timeto.shared.TaskScheduleUi
 import me.timeto.shared.vm.home.HomeMode
 import me.timeto.shared.vm.home.bar.HomeBarUi
 
 @Composable
 fun HomeBarView(
     homeBarUi: HomeBarUi,
-    changeTaskFolder: (TaskFolderUi) -> Unit,
+    changeTaskFolder: (TaskScheduleUi) -> Unit,
     changeNoteFolder: (NoteFolderUi) -> Unit,
 ) {
     val navigationFs = LocalNavigationFs.current
@@ -84,18 +84,18 @@ fun HomeBarView(
             )
         }
 
-        homeBarUi.taskFoldersUi.forEach { taskFolderUi ->
+        homeBarUi.taskFoldersUi.forEach { taskScheduleUi ->
             val activeFolderId: Int? =
-                (homeBarUi.homeMode as? HomeMode.TaskFolder)?.taskFolderDb?.id
+                (homeBarUi.homeMode as? HomeMode.TaskFolder)?.taskScheduleUi?.id
             HomeBarTaskFolderButton(
-                taskFolderUi = taskFolderUi,
+                taskScheduleUi = taskScheduleUi,
                 color = when {
-                    taskFolderUi.taskFolderDb.id != activeFolderId -> c.gray2
-                    else -> taskFolderUi.colorRgba.toColor()
+                    taskScheduleUi.id != activeFolderId -> c.gray2
+                    else -> taskScheduleUi.colorRgba.toColor()
                 },
                 modifier = Modifier,
                 onClick = {
-                    changeTaskFolder(taskFolderUi)
+                    changeTaskFolder(taskScheduleUi)
                 },
             )
         }

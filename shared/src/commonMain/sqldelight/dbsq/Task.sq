@@ -2,9 +2,9 @@ import kotlin.Int;
 
 CREATE TABLE TaskSq (
     id INTEGER AS Int NOT NULL PRIMARY KEY,
-    folder_id INTEGER AS Int NOT NULL,
     text TEXT NOT NULL,
-    scheduled_date INTEGER AS Int -- Nullable, unix day
+    scheduled_date INTEGER AS Int,
+    project_id TEXT REFERENCES ProjectSq(id) ON DELETE SET NULL
 );
 
 --
@@ -37,7 +37,7 @@ LIMIT 1;
 
 insert:
 INSERT INTO TaskSq
-(id, folder_id, text, scheduled_date)
+(id, text, scheduled_date, project_id)
 VALUES
 (?, ?, ?, ?);
 
@@ -51,7 +51,7 @@ WHERE id=:oldId;
 
 updateById:
 UPDATE TaskSq
-SET folder_id=?, text=?, scheduled_date=?
+SET text=?, scheduled_date=?, project_id=?
 WHERE id=?;
 
 updateScheduledDateById:
@@ -59,20 +59,15 @@ UPDATE TaskSq
 SET scheduled_date=?
 WHERE id=?;
 
+updateProjectById:
+UPDATE TaskSq
+SET project_id=?
+WHERE id=?;
+
 updateTextById:
 UPDATE TaskSq
 SET text=?
 WHERE id=?;
-
-updateFolderIdById:
-UPDATE TaskSq
-SET folder_id=?
-WHERE id=?;
-
-updateFolderIdTodoRemove:
-UPDATE TaskSq
-SET folder_id=:newFolderId
-WHERE folder_id=:oldFolderId;
 
 updateTextTodoRemove:
 UPDATE TaskSq

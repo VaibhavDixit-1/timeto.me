@@ -64,6 +64,7 @@ import me.timeto.app.ui.navigation.LocalNavigationLayer
 import me.timeto.app.ui.shortcuts.ShortcutsPickerFs
 import me.timeto.app.ui.symbol.SymbolView
 import me.timeto.app.ui.timer.TimerSheet
+import me.timeto.shared.TaskScheduleUi
 import me.timeto.shared.vm.task_form.TaskFormStrategy
 import me.timeto.shared.vm.task_form.TaskFormVm
 import kotlin.time.Duration.Companion.milliseconds
@@ -193,49 +194,28 @@ fun TaskFormFs(
             )
         }
 
-        when (val settingsLogic = state.settingsLogic) {
-            is TaskFormVm.SettingsLogic.FixedTaskFolderUi -> {
-
-                HStack(
-                    modifier = Modifier
-                        .height(HomeScreen__itemHeight)
-                        .padding(end = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ms_folder),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .padding(start = 14.dp, end = 8.dp)
-                            .size(21.dp),
-                        tint = c.secondaryText,
-                    )
-
-                    Text(
-                        text = settingsLogic.title,
-                        color = c.white,
-                    )
-
-                    SpacerW1()
-
-                    settingsLogic.taskFolderHintsUi.forEach { taskFolderHintUi ->
-                        HomeBarTaskFolderButton(
-                            taskFolderUi = taskFolderHintUi.taskFolderUi,
-                            color = when {
-                                settingsLogic.selectedHintUi != taskFolderHintUi -> c.gray2
-                                taskFolderHintUi.taskFolderUi.taskFolderDb.isToday -> c.orange
-                                else -> c.indigo
-                            },
-                            modifier = Modifier,
-                            onClick = {
-                                vm.setSessionLogic(
-                                    settingsLogic.buildWithNewHint(taskFolderHintUi),
-                                )
-                            },
-                        )
-                    }
-                }
+        HStack(
+            modifier = Modifier.height(HomeScreen__itemHeight).padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Schedule", color = c.secondaryText, modifier = Modifier.padding(start = 6.dp))
+            SpacerW1()
+            TaskScheduleUi.all.forEach { schedule ->
+                val selected = state.scheduledDate == schedule.scheduledDate
+                HomeBarTaskFolderButton(
+                    taskScheduleUi = schedule,
+                    color = if (selected) when (schedule.kind) {
+                        TaskScheduleUi.Kind.Today -> c.orange
+                        TaskScheduleUi.Kind.Tomorrow -> c.indigo
+                        TaskScheduleUi.Kind.Someday -> c.blue
+                    } else c.gray2,
+                    modifier = Modifier,
+                    onClick = { vm.setScheduledDate(schedule.scheduledDate) },
+                )
             }
+        }
+
+        when (val settingsLogic = state.settingsLogic) {
             is TaskFormVm.SettingsLogic.ActivitiesUi -> {
                 HStack(
                     modifier = Modifier

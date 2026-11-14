@@ -11,11 +11,11 @@ import androidx.glance.layout.size
 import me.timeto.app.R
 import me.timeto.app.toGlanceColorProvider
 import me.timeto.app.widget.ui.symbol.MyWidgetSymbolView
-import me.timeto.shared.TaskFolderUi
+import me.timeto.shared.TaskScheduleUi
 
 @Composable
 fun MyWidgetHomeBarTaskFolderButton(
-    taskFolderUi: TaskFolderUi,
+    taskScheduleUi: TaskScheduleUi,
     color: Color,
     glanceModifier: GlanceModifier,
     onClickAction: Action,
@@ -25,7 +25,7 @@ fun MyWidgetHomeBarTaskFolderButton(
         onClickAction = onClickAction,
         glanceModifier = glanceModifier,
     ) {
-        if (taskFolderUi.taskFolderDb.isToday) {
+        if (taskScheduleUi.isToday) {
             Image(
                 provider = ImageProvider(R.drawable.ms_wb_sunny_fill),
                 contentDescription = "Today",
@@ -33,7 +33,7 @@ fun MyWidgetHomeBarTaskFolderButton(
                     .size(myWidgetHomeBarIconSize),
                 colorFilter = ColorFilter.tint(color.toGlanceColorProvider()),
             )
-        } else if (taskFolderUi.taskFolderDb.isTomorrow) {
+        } else if (taskScheduleUi.isTomorrow) {
             Image(
                 provider = ImageProvider(R.drawable.ms_dark_mode_fill),
                 contentDescription = "Tomorrow",
@@ -43,7 +43,7 @@ fun MyWidgetHomeBarTaskFolderButton(
             )
         } else {
             MyWidgetSymbolView(
-                symbol = taskFolderUi.symbol,
+                symbol = taskScheduleUi.symbol,
                 color = color,
                 letterSize = myWidgetHomeBarLetterSize,
                 iconSize = myWidgetHomeBarIconSize,

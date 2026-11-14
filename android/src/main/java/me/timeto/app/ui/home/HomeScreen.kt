@@ -56,7 +56,7 @@ fun HomeScreen() {
     }
 
     val isTodayTaskFolder: Boolean =
-        (state.homeMode as? HomeMode.TaskFolder)?.taskFolderDb?.isToday == true
+        (state.homeMode as? HomeMode.TaskFolder)?.taskScheduleUi?.isToday == true
 
     BackHandler(!isTodayTaskFolder) {
         vm.setTodayTaskFolder()
@@ -110,7 +110,7 @@ fun HomeScreen() {
 
                     val checklistScrollState = rememberLazyListState()
 
-                    val isToday: Boolean = homeMode.taskFolderDb.isToday
+                    val isToday: Boolean = homeMode.taskScheduleUi.isToday
                     val isMainListItemsExists: Boolean = homeMode.homeTasksItemsUi.isNotEmpty()
                     val listSizes = state.listsSizes
 
@@ -161,8 +161,8 @@ fun HomeScreen() {
 
         HomeBarView(
             homeBarUi = state.homeBarUi,
-            changeTaskFolder = { taskFolderUi ->
-                vm.updateTaskFolder(taskFolderUi)
+            changeTaskFolder = { taskScheduleUi ->
+                vm.updateTaskFolder(taskScheduleUi)
             },
             changeNoteFolder = { noteFolderUi ->
                 vm.updateNoteFolder(noteFolderUi)
