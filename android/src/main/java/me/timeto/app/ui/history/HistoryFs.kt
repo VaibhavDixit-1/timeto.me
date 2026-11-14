@@ -83,6 +83,7 @@ fun HistoryFs(jumpToDay: Int? = null) {
 
                     HStack(
                         modifier = Modifier
+                            .fillMaxWidth()
                             .padding(horizontal = H_PADDING_HALF)
                             .clip(squircleShape)
                             .clickable {
@@ -98,12 +99,14 @@ fun HistoryFs(jumpToDay: Int? = null) {
                         Text(
                             text = intervalUi.timeString,
                             modifier = Modifier
-                                .width(52.dp)
+                                .width(60.dp)
                                 .padding(vertical = 6.dp)
-                                .padding(start = H_PADDING_HALF),
+                                .padding(horizontal = H_PADDING_HALF),
                             color = if (intervalUi.isStartsPrevDay) c.transparent else c.text,
                             fontWeight = FontWeight.Medium,
                             textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            softWrap = false,
                         )
 
                         ZStack(
@@ -124,9 +127,15 @@ fun HistoryFs(jumpToDay: Int? = null) {
 
                         Text(
                             text = intervalUi.periodString,
-                            modifier = Modifier.padding(horizontal = H_PADDING).padding(vertical = 6.dp),
+                            modifier = Modifier
+                                .width(64.dp)
+                                .padding(horizontal = H_PADDING_HALF)
+                                .padding(vertical = 6.dp),
                             color = c.secondaryText,
                             fontWeight = FontWeight.Light,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            softWrap = false,
                         )
                     }
                 }

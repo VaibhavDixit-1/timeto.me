@@ -82,3 +82,4 @@ demo data, Apple targets. Build passes both flavors. See `removed.md` for full l
 
 ## 2026-11-15 — `work` — Stats layout follow-up
 - Centered and aligned history timestamps, reduced row height, reserved space for the bottom controls, expanded tab/filter touch targets, and repaired single tap handling. Recorded the touch-target layout rule in `ui.md`.
+- Follow-up: fixed the history row to full width with constant time and duration columns; kept both labels on one line so every translucent bar has the same width and alignment.
