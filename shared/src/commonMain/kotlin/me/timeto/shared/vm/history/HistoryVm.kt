@@ -16,6 +16,8 @@ private const val initInDays: Int = -1
 
 class HistoryVm : Vm<HistoryVm.State>() {
 
+    private var isLoadingNext: Boolean = false
+
     data class State(
         val daysUi: List<DayUi>,
     )
@@ -32,7 +34,7 @@ class HistoryVm : Vm<HistoryVm.State>() {
             selectAndUpdate(initInDays)
         }
         IntervalDb.anyChangeFlow().drop(1).onEachExIn(scopeVm) {
-            selectAndUpdate(initInDays)
+            reloadLoadedDays()
         }
     }
 
@@ -60,18 +62,24 @@ class HistoryVm : Vm<HistoryVm.State>() {
     fun loadNext(
         onLoad: () -> Unit,
     ) {
+        if (isLoadingNext) return
+        isLoadingNext = true
         scopeVm().launch {
-            val today: Int =
-                UnixTime().localDay
-            val loadedDay: Int = state.value.daysUi.firstOrNull()?.unixDay ?: run {
-                onLoad()
-                return@launch
-            }
-            val loadedInDays: Int = // Should be negative
-                loadedDay - today
-            selectAndUpdate(loadedInDays - 30)
-            onUi {
-                onLoad()
+            try {
+                val today: Int =
+                    UnixTime().localDay
+                val loadedDay: Int = state.value.daysUi.firstOrNull()?.unixDay ?: run {
+                    onLoad()
+                    return@launch
+                }
+                val loadedInDays: Int = // Should be negative
+                    loadedDay - today
+                selectAndUpdate(loadedInDays - 30)
+                onUi {
+                    onLoad()
+                }
+            } finally {
+                isLoadingNext = false
             }
         }
     }
@@ -107,9 +115,24 @@ class HistoryVm : Vm<HistoryVm.State>() {
     }
 
     private suspend fun selectAndUpdate(inDays: Int) {
-        val daysUi = DaysUiUtils.selectDaysUi(
+        val lastDay = UnixTime().localDay
+        selectAndUpdate(
             firstDay = UnixTime().inDays(inDays).localDay,
-            lastDay = UnixTime().localDay,
+            lastDay = lastDay,
+        )
+    }
+
+    private suspend fun reloadLoadedDays() {
+        val lastDay = UnixTime().localDay
+        val firstDay = state.value.daysUi.firstOrNull()?.unixDay
+            ?: UnixTime().inDays(initInDays).localDay
+        selectAndUpdate(firstDay, lastDay)
+    }
+
+    private suspend fun selectAndUpdate(firstDay: Int, lastDay: Int) {
+        val daysUi = DaysUiUtils.selectDaysUi(
+            firstDay = firstDay,
+            lastDay = lastDay,
         )
         state.update {
             it.copy(daysUi = daysUi)
@@ -154,6 +177,7 @@ class HistoryVm : Vm<HistoryVm.State>() {
                 activityDb = activityDb,
                 isStartsPrevDay = unixTime.localDay < unixDay,
                 text = intervalDb.noteOrActivityName(),
+                durationSeconds = seconds,
                 secondsForBar = barTimeFinish - dayTimeStart.limitMin(intervalDb.time),
                 barTimeFinish = barTimeFinish,
                 timeString = unixTime.getStringByComponents(UnixTime.StringComponent.hhmm24),
@@ -169,6 +193,7 @@ class HistoryVm : Vm<HistoryVm.State>() {
         val activityDb: ActivityDb,
         val isStartsPrevDay: Boolean,
         val text: String,
+        val durationSeconds: Int,
         val secondsForBar: Int,
         val barTimeFinish: Int,
         val timeString: String,
