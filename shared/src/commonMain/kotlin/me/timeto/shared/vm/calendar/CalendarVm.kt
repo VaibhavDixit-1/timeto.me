@@ -6,18 +6,18 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.plus
-import kotlinx.datetime.toLocalDateTime
 import me.timeto.shared.UnixTime
+import me.timeto.shared.Cache
 import me.timeto.shared.db.EventDb
 import me.timeto.shared.db.RepeatingDb
 import me.timeto.shared.textFeatures
 import me.timeto.shared.vm.Vm
-import kotlin.time.Clock
 
-class CalendarVm : Vm<CalendarVm.State>() {
+class CalendarVm(
+    private val includeHistory: Boolean = false,
+) : Vm<CalendarVm.State>() {
 
     data class State(
         val months: List<Month>,
@@ -49,8 +49,8 @@ class CalendarVm : Vm<CalendarVm.State>() {
         ) { eventsDb, repeatingsDb ->
 
             // todo lazy loading
-            val calendarYears = 2 // 2 - performance limitation
-            val today: Int = UnixTime().localDay
+            val todayTime = UnixTime()
+            val today: Int = todayTime.localDay
 
             val dayRepeatingsDbMap = mutableMapOf<Int, MutableList<RepeatingDb>>()
             repeatingsDb.filter { it.inCalendar }.forEach { repeatingDb ->
@@ -63,11 +63,13 @@ class CalendarVm : Vm<CalendarVm.State>() {
 
             val dayEventsDbMap = eventsDb.groupBy { it.getLocalTime().localDay }
 
-            val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
-            val initDay = LocalDate(now.year, now.month.number, 1)
+            val firstCalendarTime = if (includeHistory) Cache.firstIntervalDb.unixTime() else todayTime
+            val initDay = LocalDate(firstCalendarTime.year(), firstCalendarTime.month(), 1)
+            val currentMonthOffset = (todayTime.year() - initDay.year) * 12 + todayTime.month() - initDay.month.number
+            val lastMonthOffset = if (includeHistory) currentMonthOffset else currentMonthOffset + 24
             val todayUnixDay = UnixTime().localDay
 
-            val months: List<Month> = (0..(calendarYears * 12)).map { inMonths ->
+            val months: List<Month> = (0..lastMonthOffset).map { inMonths ->
 
                 val firstDay = initDay.plus(DatePeriod(months = inMonths))
                 val lastDay = firstDay.plus(DatePeriod(months = 1, days = -1))
@@ -104,7 +106,8 @@ class CalendarVm : Vm<CalendarVm.State>() {
                     monthDays.addAll(arrayOfNulls<Month.Day>(7 - emptyEndDaysCount))
 
                 val month = Month(
-                    title = UnixTime.monthNames3[firstDay.month.number - 1],
+                    title = UnixTime.monthNames3[firstDay.month.number - 1] +
+                        if (includeHistory) " ${firstDay.year}" else "",
                     weeks = monthDays.chunked(7),
                     emptyStartDaysCount = emptyStartDaysCount,
                     emptyEndDaysCount = 7 - 1 - emptyStartDaysCount,

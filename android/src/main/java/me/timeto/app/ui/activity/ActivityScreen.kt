@@ -83,13 +83,20 @@ fun ActivityScreen(onClose: () -> Unit) {
                             val isLocked = lockedPeriod == hint.title
                             val active = summaryState.pickerTimeStart.localDay == hint.pickerTimeStart.localDay &&
                                 summaryState.pickerTimeFinish.localDay == hint.pickerTimeFinish.localDay
+                            val currentLock = rememberUpdatedState(lockedPeriod)
+                            val currentActive = rememberUpdatedState(active)
                             ZStack(
-                                modifier = Modifier.weight(1f).fillMaxHeight().pointerInput(hint.title, lockedPeriod, active) {
+                                modifier = Modifier.weight(1f).fillMaxHeight().pointerInput(hint.title) {
                                     detectTapGestures(
-                                        onTap = { if (lockedPeriod == null || isLocked) summaryVm.setPeriod(hint.pickerTimeStart, hint.pickerTimeFinish) },
+                                        onPress = {
+                                            if ((currentLock.value == null || currentLock.value == hint.title) && !currentActive.value) {
+                                                summaryVm.setPeriod(hint.pickerTimeStart, hint.pickerTimeFinish)
+                                            }
+                                            tryAwaitRelease()
+                                        },
+                                        onTap = {},
                                         onDoubleTap = {
-                                            lockedPeriod = if (isLocked) null else hint.title
-                                            if (!isLocked) summaryVm.setPeriod(hint.pickerTimeStart, hint.pickerTimeFinish)
+                                            lockedPeriod = if (currentLock.value == hint.title) null else hint.title
                                         },
                                     )
                                 },

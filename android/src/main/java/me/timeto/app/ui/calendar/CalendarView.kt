@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.Text
@@ -34,22 +35,26 @@ import me.timeto.shared.UnixTime
 @Composable
 fun CalendarView(
     modifier: Modifier,
+    monthOnly: Boolean = false,
+    selectedDays: Set<Int>? = null,
+    onDateSelected: ((UnixTime) -> Unit)? = null,
 ) {
 
-    val (_, state) = rememberVm {
-        CalendarVm()
+    val (_, state) = rememberVm(key1 = onDateSelected != null) {
+        CalendarVm(includeHistory = onDateSelected != null)
     }
 
     val selectedDay = remember {
         mutableStateOf<Int?>(UnixTime().localDay)
     }
     val mode = remember { mutableStateOf("Month") }
+    val months = if (onDateSelected != null) state.months.reversed() else state.months
 
     VStack(
         modifier = modifier,
     ) {
 
-        HStack(Modifier.padding(horizontal = 16.dp, vertical = 10.dp).background(c.fg, roundedShape).padding(3.dp)) {
+        if (!monthOnly) HStack(Modifier.padding(horizontal = 16.dp, vertical = 10.dp).background(c.fg, roundedShape).padding(3.dp)) {
             listOf("Day", "3 days", "Week", "Month").forEach { option ->
                 Text(
                     text = option,
@@ -65,7 +70,7 @@ fun CalendarView(
             }
         }
 
-        if (mode.value != "Month") {
+        if (!monthOnly && mode.value != "Month") {
             val count = when (mode.value) { "Day" -> 1; "3 days" -> 3; else -> 7 }
             val today = UnixTime().localDay
             val start = selectedDay.value ?: today
@@ -78,7 +83,7 @@ fun CalendarView(
                 )
                 Text("›", Modifier.background(c.fg, roundedShape).clickable { selectedDay.value = start + count }.padding(horizontal = 16.dp, vertical = 9.dp), color = c.text)
             }
-            LazyColumn(contentPadding = PaddingValues(bottom = 16.dp)) {
+            LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 16.dp)) {
                 items(count) { offset ->
                     val day = start + offset
                     CalendarDayView(unixDay = day)
@@ -106,10 +111,11 @@ fun CalendarView(
         }
 
         LazyColumn(
+            modifier = Modifier.weight(1f).let { if (onDateSelected != null) it.navigationBarsPadding() else it },
             contentPadding = PaddingValues(top = 8.dp),
         ) {
 
-            state.months.forEach { month ->
+            months.forEach { month ->
 
                 item {
 
@@ -144,8 +150,10 @@ fun CalendarView(
                                     SpacerW1()
                                 else {
 
+                                    val isSelected = selectedDays?.contains(day.unixDay)
+                                        ?: (day.unixDay == selectedDay.value)
                                     val bgAnimate = animateColorAsState(
-                                        if (day.unixDay == selectedDay.value) c.blue
+                                        if (isSelected) c.blue
                                         else if (day.isToday) c.purple
                                         else c.transparent
                                     )
@@ -155,9 +163,10 @@ fun CalendarView(
                                             .weight(1f)
                                             .background(bgAnimate.value, roundedShape)
                                             .clickable {
-                                                selectedDay.value =
-                                                    if (selectedDay.value == day.unixDay) null
-                                                    else day.unixDay
+                                                if (onDateSelected != null)
+                                                    onDateSelected(UnixTime.byLocalDay(day.unixDay))
+                                                else
+                                                    selectedDay.value = if (selectedDay.value == day.unixDay) null else day.unixDay
                                             }
                                             .padding(bottom = 4.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -171,7 +180,7 @@ fun CalendarView(
                                             color = if (day.isBusiness) c.white else c.secondaryText,
                                         )
 
-                                        day.previews.forEach { preview ->
+                                        if (onDateSelected == null) day.previews.forEach { preview ->
                                             Text(
                                                 text = preview,
                                                 modifier = Modifier
@@ -189,9 +198,9 @@ fun CalendarView(
                             }
                         }
 
-                        val selectedDayLocal = week
+                        val selectedDayLocal = if (onDateSelected == null) week
                             .filterNotNull()
-                            .firstOrNull { it.unixDay == selectedDay.value }
+                            .firstOrNull { it.unixDay == selectedDay.value } else null
 
                         val isDaySelected = selectedDayLocal != null
                         AnimatedVisibility(

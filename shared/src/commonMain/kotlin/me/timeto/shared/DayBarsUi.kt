@@ -130,10 +130,21 @@ class DayBarsUi(
             val now = time()
             val barDayFormat: DAY_STRING_FORMAT =
                 if (dayStart == dayFinish) DAY_STRING_FORMAT.ALL else DAY_STRING_FORMAT.EVEN
+            val dayIntervalsDbMap = intervalsAsc
+                .filter { it.time >= timeStart && it.time <= timeFinish }
+                .groupBy { UnixTime(it.time, utcOffset).localDay }
+
+            var previousIntervalIndex = 0
+            var previousIntervalDb: IntervalDb? = null
             val daysBarsUi: List<DayBarsUi> = (dayStart..dayFinish).map { barUiDay ->
                 val dayTimeStart: Int = UnixTime.byLocalDay(barUiDay, utcOffset).time
                 val dayTimeFinish: Int = dayTimeStart + 86_400
                 val dayMaxTimeFinish: Int = dayTimeFinish.limitMax(now)
+                while (previousIntervalIndex < intervalsAsc.size && intervalsAsc[previousIntervalIndex].time < dayTimeStart) {
+                    previousIntervalDb = intervalsAsc[previousIntervalIndex]
+                    previousIntervalIndex++
+                }
+                val dayIntervalsDb: List<IntervalDb> = dayIntervalsDbMap[barUiDay] ?: emptyList()
 
                 if ((now <= dayTimeStart) ||
                     intervalsAsc.isEmpty() ||
@@ -149,9 +160,6 @@ class DayBarsUi(
                 val firstInterval: IntervalDb = intervalsAsc.first()
 
                 val dayBarsUi = mutableListOf<BarUi>()
-                val dayIntervalsDb: List<IntervalDb> =
-                    intervalsAsc.filter { it.time >= dayTimeStart && it.time < dayTimeFinish }
-
                 // Adding leading section. Relevant for the beginning of history.
                 if (firstInterval.time > dayTimeStart)
                     dayBarsUi.add(BarUi(null, dayTimeStart, firstInterval.time - dayTimeStart))
@@ -159,7 +167,7 @@ class DayBarsUi(
                     val todayFirstIntervalOrNull: IntervalDb? = dayIntervalsDb.firstOrNull()
                     if ((todayFirstIntervalOrNull == null) || (todayFirstIntervalOrNull.time > dayTimeStart)) {
                         val prevIntervalDb: IntervalDb =
-                            intervalsAsc.last { it.time < dayTimeStart }
+                            previousIntervalDb ?: intervalsAsc.last { it.time < dayTimeStart }
                         val seconds: Int =
                             (todayFirstIntervalOrNull?.time ?: dayMaxTimeFinish) - dayTimeStart
                         dayBarsUi.add(BarUi(prevIntervalDb, dayTimeStart, seconds))

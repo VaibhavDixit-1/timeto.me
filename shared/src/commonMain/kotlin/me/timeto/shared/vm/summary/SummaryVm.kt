@@ -1,11 +1,14 @@
 package me.timeto.shared.vm.summary
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import me.timeto.shared.Cache
 import me.timeto.shared.UnixTime
-import me.timeto.shared.launchEx
 import me.timeto.shared.localUtcOffset
+import me.timeto.shared.reportApi
 import me.timeto.shared.DayBarsUi
 import me.timeto.shared.db.ActivityDb
 import me.timeto.shared.textFeatures
@@ -13,6 +16,10 @@ import me.timeto.shared.toHms
 import me.timeto.shared.vm.Vm
 
 class SummaryVm : Vm<SummaryVm.State>() {
+
+    private val periodScope = scopeVm()
+    private var periodJob: Job? = null
+    private var periodRequestId: Int = 0
 
     data class State(
         val pickerTimeStart: UnixTime,
@@ -108,19 +115,32 @@ class SummaryVm : Vm<SummaryVm.State>() {
         pickerTimeStart: UnixTime,
         pickerTimeFinish: UnixTime,
     ) {
-        scopeVm().launchEx {
-            val daysBarsUi = DayBarsUi.buildList(
-                dayStart = pickerTimeStart.localDay,
-                dayFinish = pickerTimeFinish.localDay,
-                utcOffset = localUtcOffset,
+        val requestId = ++periodRequestId
+        state.update {
+            it.copy(
+                pickerTimeStart = pickerTimeStart,
+                pickerTimeFinish = pickerTimeFinish,
             )
-            state.update {
-                it.copy(
-                    pickerTimeStart = pickerTimeStart,
-                    pickerTimeFinish = pickerTimeFinish,
-                    activitiesUi = prepActivitiesUi(daysBarsUi),
-                    daysBarsUi = daysBarsUi.reversed(),
+        }
+        periodJob?.cancel()
+        periodJob = periodScope.launch {
+            try {
+                val daysBarsUi = DayBarsUi.buildList(
+                    dayStart = pickerTimeStart.localDay,
+                    dayFinish = pickerTimeFinish.localDay,
+                    utcOffset = localUtcOffset,
                 )
+                val activitiesUi = prepActivitiesUi(daysBarsUi)
+                state.update {
+                    if (requestId == periodRequestId) it.copy(
+                        activitiesUi = activitiesUi,
+                        daysBarsUi = daysBarsUi.reversed(),
+                    ) else it
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                reportApi("SummaryVm.setPeriod $e")
             }
         }
     }
