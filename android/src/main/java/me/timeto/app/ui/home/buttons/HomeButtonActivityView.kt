@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -56,15 +57,15 @@ fun HomeButtonActivityView(
 
     HStack(
         modifier = Modifier
-            .height(HomeScreen__itemHeight),
+            .fillMaxSize(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
 
         ZStack(
             modifier = Modifier
-                .height(HomeScreen__itemCircleHeight)
+                .fillMaxHeight()
                 .fillMaxWidth()
-                .clip(roundedShape)
+                .clip(RoundedCornerShape(12.dp))
                 .background(c.homeFg)
                 .combinedClickable(
                     onClick = {

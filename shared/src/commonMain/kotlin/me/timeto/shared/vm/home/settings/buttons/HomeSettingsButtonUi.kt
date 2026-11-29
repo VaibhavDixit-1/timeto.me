@@ -31,6 +31,10 @@ data class HomeSettingsButtonUi(
     val fullWidth: Float =
         ((cellWidth * sort.size) + ((sort.size - 1) * spacing)).absoluteValue
 
+    val fullHeight: Float =
+        rowHeight * sort.height
+
+    // Horizontal resize limits
     val resizeLeftMinOffset: Float =
         -((cellWidth * (sort.size - 1)) + (spacing * (sort.size - 1)))
 
@@ -45,4 +49,11 @@ data class HomeSettingsButtonUi(
             homeButtonsCellsCount - (sort.cellIdx + sort.size)
         (cellWidth * cellsRight) + (spacing * cellsRight)
     }
+
+    // Vertical resize limits
+    val resizeBottomMinOffset: Float =
+        -(rowHeight * (sort.height - 1))
+
+    val resizeBottomMaxOffset: Float =
+        rowHeight * (HomeButtonSort.maxHeight - sort.height)
 }

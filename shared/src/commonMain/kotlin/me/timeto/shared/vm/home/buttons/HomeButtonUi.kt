@@ -7,6 +7,7 @@ data class HomeButtonUi(
     val type: HomeButtonType,
     val sort: HomeButtonSort,
     val width: Float,
+    val height: Float,
     val offsetX: Float,
     val offsetY: Float,
 ) {
@@ -26,6 +27,7 @@ data class HomeButtonUi(
                 type = type,
                 sort = sort,
                 width = (cellWidth * sort.size) + ((sort.size - 1) * spacing),
+                height = rowHeight * sort.height,
                 offsetX = (sort.cellIdx * cellWidth) + (sort.cellIdx * spacing),
                 offsetY = sort.rowIdx * rowHeight,
             )

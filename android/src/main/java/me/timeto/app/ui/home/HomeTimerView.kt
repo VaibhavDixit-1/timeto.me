@@ -14,7 +14,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,11 +27,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
@@ -52,7 +48,6 @@ import me.timeto.app.ui.VStack
 import me.timeto.app.ui.ZStack
 import me.timeto.app.ui.c
 import me.timeto.app.ui.squircleShape
-import me.timeto.app.ui.roundedShape
 import me.timeto.app.ui.Screen
 import me.timeto.app.ui.footer.BottomRightActionRow
 import me.timeto.app.ui.header.sheet.HeaderSheet
@@ -88,8 +83,6 @@ fun HomeTimerView(
     val timerControlsColor = animateColorAsState(
         state.timerStateUi.controlsColorEnum?.toColor() ?: c.mainTabsMenuSecondary
     ).value
-    val timerTextHeightPx = remember { mutableIntStateOf(0) }
-    val density = LocalDensity.current
 
     VStack(
         modifier = Modifier
@@ -103,12 +96,11 @@ fun HomeTimerView(
             contentAlignment = Alignment.TopCenter,
         ) {
 
-            TimerDataNoteText(
-                text = state.timerStateUi.note,
-                color = noteColor,
-            )
-
-            HStack {
+            HStack(
+                modifier = Modifier.padding(top = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+            ) {
 
                 val timerText = state.timerStateUi.timerText
                 val timerFontSize: TextUnit = run {
@@ -120,49 +112,16 @@ fun HomeTimerView(
                     }
                 }
 
-                VStack(
-                    modifier = Modifier
-                        .weight(1f)
-                        .offset(x = 1.dp),
+                TimerAdjustButton(
+                    modifier = Modifier.size(40.dp),
+                    iconResId = R.drawable.sf_minus_medium_semibold,
+                    description = "Subtract five minutes",
+                    color = timerControlsColor,
                 ) {
-
-                    TimerDataNoteText(" ", c.transparent)
-
-                    ZStack(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(with(density) { timerTextHeightPx.intValue.toDp() })
-                            .clip(squircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-
-                        TimerDataTimerText(" ", timerFontSize, c.transparent)
-
-                        VStack(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            TimerAdjustButton(
-                                modifier = Modifier.weight(1f).fillMaxWidth(),
-                                iconResId = R.drawable.sf_plus_medium_bold,
-                                description = "Add five minutes",
-                                color = timerControlsColor,
-                            ) {
-                                updateIntervalTimer(state, currentPlannedDurationSeconds(state) + 5 * 60)
-                            }
-                            TimerAdjustButton(
-                                modifier = Modifier.weight(1f).fillMaxWidth(),
-                                iconResId = R.drawable.sf_minus_medium_semibold,
-                                description = "Subtract five minutes",
-                                color = timerControlsColor,
-                            ) {
-                                updateIntervalTimer(
-                                    state,
-                                    (currentPlannedDurationSeconds(state) - 5 * 60).coerceAtLeast(60),
-                                )
-                            }
-                        }
-                    }
+                    updateIntervalTimer(
+                        state,
+                        (currentPlannedDurationSeconds(state) - 5 * 60).coerceAtLeast(60),
+                    )
                 }
 
                 VStack(
@@ -173,52 +132,56 @@ fun HomeTimerView(
                         },
                 ) {
 
-                    TimerDataNoteText(" ", c.transparent)
-
                     TimerDataTimerText(
                         text = timerText,
                         fontSize = timerFontSize,
                         color = timerColor,
-                        modifier = Modifier.onSizeChanged { timerTextHeightPx.intValue = it.height },
                     )
                 }
 
-                VStack(
-                    modifier = Modifier
-                        .weight(1f)
-                        .offset(x = (-1).dp),
+                TimerAdjustButton(
+                    modifier = Modifier.size(40.dp),
+                    iconResId = R.drawable.sf_plus_medium_bold,
+                    description = "Add five minutes",
+                    color = timerControlsColor,
                 ) {
+                    updateIntervalTimer(state, currentPlannedDurationSeconds(state) + 5 * 60)
+                }
+            }
+        }
 
-                    TimerDataNoteText(" ", c.transparent)
-
-                    ZStack(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(squircleShape)
-                            .clickable {
-                                navigationFs.push {
-                                    HistoryFormFs(
-                                        initIntervalDb = state.intervalDb,
-                                        withNoteAutoFocus = true,
-                                    )
-                                }
-                            },
-                        contentAlignment = Alignment.Center,
-                    ) {
-
-                        TimerDataTimerText(" ", timerFontSize, c.transparent)
-
-                        Icon(
-                            painterResource(id = R.drawable.sf_pencil_medium_thin),
-                            contentDescription = "Plus",
-                            tint = timerControlsColor,
-                            modifier = Modifier
-                                .alpha(.8f)
-                                .size(16.dp),
+        HStack(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(squircleShape)
+                .clickable {
+                    navigationFs.push {
+                        HistoryFormFs(
+                            initIntervalDb = state.intervalDb,
+                            withNoteAutoFocus = true,
                         )
                     }
                 }
-            }
+                .padding(horizontal = H_PADDING, vertical = 4.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = state.timerStateUi.note,
+                modifier = Modifier.padding(end = 6.dp),
+                color = noteColor,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Icon(
+                painter = painterResource(R.drawable.sf_pencil_medium_thin),
+                contentDescription = "Edit entry",
+                tint = timerControlsColor,
+                modifier = Modifier.alpha(.8f).size(16.dp),
+            )
         }
 
         val tagsState = remember(state.intervalDb.id) { mutableStateOf(emptyList<String>()) }
@@ -240,14 +203,6 @@ fun HomeTimerView(
                             tagsState.value = updated
                             launchExIo { state.intervalDb.updateTags(updated) }
                         }
-                    }
-                }
-            }
-            TagChip("+", timerColor) {
-                navigationFs.push {
-                    TagEditSheet(tags, isAdding = true) { updated ->
-                        tagsState.value = updated
-                        launchExIo { state.intervalDb.updateTags(updated) }
                     }
                 }
             }
@@ -477,25 +432,6 @@ private fun TimerInfoButton(
             fontWeight = FontWeight.Thin,
         )
     }
-}
-
-@Composable
-private fun TimerDataNoteText(
-    text: String,
-    color: Color,
-) {
-    Text(
-        text = text,
-        modifier = Modifier
-            .padding(bottom = 4.dp)
-            .padding(horizontal = H_PADDING),
-        fontSize = 18.sp,
-        fontWeight = FontWeight.Bold,
-        color = color,
-        textAlign = TextAlign.Center,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
 }
 
 @Composable

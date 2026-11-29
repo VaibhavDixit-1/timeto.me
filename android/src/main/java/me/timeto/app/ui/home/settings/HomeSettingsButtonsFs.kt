@@ -206,7 +206,24 @@ fun HomeSettingsButtonsFs() {
                                 left = left,
                                 right = right,
                             )
-                        }
+                        },
+                        onVerticalResize = { bottomOffset ->
+                            hoverButtonsUi.value = vm.getHoverButtonsUiOnVerticalResize(
+                                buttonUi = buttonUi,
+                                bottomOffset = bottomOffset,
+                            )
+                        },
+                        onVerticalResizeEnd = { bottomOffset ->
+                            hoverButtonsUi.value = emptyList()
+                            scope.launch {
+                                delay(500.milliseconds)
+                                ignoreNextHaptic.value = true
+                            }
+                            vm.onButtonVerticalResizeEnd(
+                                buttonUi = buttonUi,
+                                bottomOffset = bottomOffset,
+                            )
+                        },
                     )
                 }
             }
@@ -267,6 +284,7 @@ private fun ButtonView(
     offsetXY: XY,
     extraLeftWidth: Float,
     extraRightWidth: Float,
+    extraBottomHeight: Float = 0f,
     content: @Composable () -> Unit,
 ) {
 
@@ -275,7 +293,7 @@ private fun ButtonView(
             .zIndex(zIndex)
             .size(
                 width = (buttonUi.fullWidth + extraLeftWidth + extraRightWidth).dp,
-                height = rowHeight,
+                height = (buttonUi.fullHeight + extraBottomHeight).dp,
             )
             .offset(
                 x = (buttonUi.offsetX - extraLeftWidth).dp + offsetXY.x.dp,
@@ -287,7 +305,7 @@ private fun ButtonView(
         ZStack(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(barHeight)
+                .fillMaxHeight()
                 .clip(roundedShape)
                 .background(buttonUi.colorRgba.toColor()),
             contentAlignment = Alignment.Center,
@@ -318,6 +336,8 @@ private fun DragButtonView(
     onDragEnd: (XY) -> Boolean,
     onResize: (left: Float, right: Float) -> Unit,
     onResizeEnd: (left: Float, right: Float) -> Boolean,
+    onVerticalResize: (bottom: Float) -> Unit,
+    onVerticalResizeEnd: (bottom: Float) -> Boolean,
 ) {
     val navigationFs = LocalNavigationFs.current
 
@@ -330,6 +350,7 @@ private fun DragButtonView(
 
     val resizeOffsetLeft = remember { mutableFloatStateOf(0f) }
     val resizeOffsetRight = remember { mutableFloatStateOf(0f) }
+    val resizeOffsetBottom = remember { mutableFloatStateOf(0f) }
 
     ButtonView(
         buttonUi = buttonUi,
@@ -337,6 +358,7 @@ private fun DragButtonView(
         offsetXY = dragLocalXY.value,
         extraLeftWidth = resizeOffsetLeft.floatValue,
         extraRightWidth = resizeOffsetRight.floatValue,
+        extraBottomHeight = resizeOffsetBottom.floatValue,
         content = {
             ZStack(
                 modifier = Modifier
@@ -375,6 +397,7 @@ private fun DragButtonView(
                         )
                     },
             ) {
+                // Horizontal resize handles
                 HStack(
                     modifier = Modifier
                         .fillMaxHeight(),
@@ -405,6 +428,31 @@ private fun DragButtonView(
                         },
                     )
                 }
+
+                ZStack(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .offset(y = 4.dp)
+                        .draggable(
+                            orientation = Orientation.Vertical,
+                            state = rememberDraggableState { delta ->
+                                resizeOffsetBottom.floatValue += pxToDp(delta.roundToInt())
+                                onVerticalResize(resizeOffsetBottom.floatValue)
+                            },
+                            onDragStopped = {
+                                if (!onVerticalResizeEnd(resizeOffsetBottom.floatValue))
+                                    resizeOffsetBottom.floatValue = 0f
+                            },
+                        )
+                        .padding(vertical = 4.dp, horizontal = 8.dp),
+                ) {
+                    Canvas(modifier = Modifier.size(width = 28.dp, height = 3.dp)) {
+                        drawRoundRect(
+                            color = c.white,
+                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(4f, 4f),
+                        )
+                    }
+                }
             }
         },
     )
@@ -413,6 +461,7 @@ private fun DragButtonView(
 @Composable
 private fun ResizeButtonView(
     modifier: Modifier,
+    orientation: Orientation = Orientation.Horizontal,
     onResize: (Float) -> Unit,
     onResizeEnd: (Float) -> Unit,
 ) {
@@ -423,7 +472,7 @@ private fun ResizeButtonView(
                 height = resizeButtonArcHeight,
             )
             .draggable(
-                orientation = Orientation.Horizontal,
+                orientation = orientation,
                 state = rememberDraggableState { delta ->
                     onResize(delta)
                 },

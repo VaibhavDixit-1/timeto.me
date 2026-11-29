@@ -8,23 +8,26 @@ data class HomeButtonSort(
     val rowIdx: Int,
     val cellIdx: Int,
     val size: Int,
+    val height: Int = 1,
 ) {
 
-    val string = "$rowIdx:$cellIdx:$size"
+    val string = "$rowIdx:$cellIdx:$size:$height"
 
     companion object {
 
         const val visibleRows = 8
+        const val maxHeight = 3
 
         fun parseOrNull(string: String): HomeButtonSort? {
             val raw: List<Int> =
                 string.split(':').mapNotNull { it.toIntOrNull() }
-            if (raw.size != 3)
+            if (raw.size < 3)
                 return null
             return HomeButtonSort(
                 rowIdx = raw[0],
                 cellIdx = raw[1],
                 size = raw[2],
+                height = raw.getOrNull(3) ?: 1,
             )
         }
 
@@ -35,9 +38,13 @@ data class HomeButtonSort(
         fun findNextPositionSync(isHidden: Boolean, barSize: Int): HomeButtonSort {
             val filledCells: Set<String> = ActivityDb.selectAllSync().mapNotNull { activityDb ->
                 val sort = parseOrNull(activityDb.home_button_sort) ?: return@mapNotNull null
-                (sort.cellIdx until (sort.cellIdx + sort.size)).map { cellIdx ->
-                    "${sort.rowIdx}:$cellIdx"
+                val cells = mutableListOf<String>()
+                for (r in sort.rowIdx until (sort.rowIdx + sort.height)) {
+                    for (c in sort.cellIdx until (sort.cellIdx + sort.size)) {
+                        cells.add("$r:$c")
+                    }
                 }
+                cells
             }.flatten().toSet()
             var rowIdx: Int =
                 if (isHidden) visibleRows else 0
@@ -46,7 +53,7 @@ data class HomeButtonSort(
                     val neededCells: Set<String> =
                         (0 until barSize).map { "$rowIdx:${cellStartIdx + it}" }.toSet()
                     if (filledCells.intersect(neededCells).isEmpty())
-                        return HomeButtonSort(rowIdx, cellStartIdx, barSize)
+                        return HomeButtonSort(rowIdx, cellStartIdx, barSize, height = 1)
                 }
                 rowIdx++
             }

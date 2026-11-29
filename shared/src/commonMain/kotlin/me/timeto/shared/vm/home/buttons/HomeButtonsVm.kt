@@ -35,7 +35,7 @@ class HomeButtonsVm(
             rawButtonsUi.map { it.recalculateUi() }
 
         val height: Float =
-            (buttonsUi.maxOfOrNull { it.sort.rowIdx }?.plus(1) ?: 0) * rowHeight
+            (buttonsUi.maxOfOrNull { it.sort.rowIdx + it.sort.height } ?: 0) * rowHeight
     }
 
     override val state = MutableStateFlow(
@@ -156,46 +156,55 @@ private data class HomeButtonNoSorted(
 
 private fun List<HomeButtonNoSorted>.homeButtonsUiSorted(): List<HomeButtonUi> {
     val buttonsNoSortedWithInvalidPosition = mutableListOf<HomeButtonNoSorted>()
-    return this
-        .groupBy { it.sort.rowIdx }
-        .toList()
-        .sortedBy { it.first }
-        .map { it.second }
-        .map { buttonsNotSortedRow ->
-            val usedCellIds: MutableSet<Int> = mutableSetOf()
-            buttonsNotSortedRow.mapNotNull { buttonNoSorted ->
-                val cellIds: IntRange =
-                    buttonNoSorted.sort.cellIdx until (buttonNoSorted.sort.cellIdx + buttonNoSorted.sort.size)
-                if (usedCellIds.intersect(cellIds).isNotEmpty()) {
-                    buttonsNoSortedWithInvalidPosition.add(buttonNoSorted)
-                    return@mapNotNull null
-                }
-                usedCellIds.addAll(cellIds)
-                buttonNoSorted
+    // Build set of all occupied row:cell pairs
+    val globalUsedCells: MutableSet<String> = mutableSetOf()
+    val validButtons = mutableListOf<HomeButtonNoSorted>()
+
+    // Sort by rowIdx first, then process
+    val sorted = this.sortedBy { it.sort.rowIdx }
+    for (buttonNoSorted in sorted) {
+        val cells = mutableSetOf<String>()
+        for (r in buttonNoSorted.sort.rowIdx until (buttonNoSorted.sort.rowIdx + buttonNoSorted.sort.height)) {
+            for (c in buttonNoSorted.sort.cellIdx until (buttonNoSorted.sort.cellIdx + buttonNoSorted.sort.size)) {
+                cells.add("$r:$c")
             }
         }
-        .plus(
-            buttonsNoSortedWithInvalidPosition.map { buttonNoSorted ->
-                listOf(
-                    buttonNoSorted.copy(
-                        sort = buttonNoSorted.sort.copy(
-                            cellIdx = 0,
-                            size = homeButtonsCellsCount,
-                        ),
-                    )
-                )
-            }
+        if (globalUsedCells.intersect(cells).isNotEmpty()) {
+            buttonsNoSortedWithInvalidPosition.add(buttonNoSorted)
+        } else {
+            globalUsedCells.addAll(cells)
+            validButtons.add(buttonNoSorted)
+        }
+    }
+
+    val result = validButtons.map { buttonNoSorted ->
+        HomeButtonUi.build(
+            type = buttonNoSorted.type,
+            sort = buttonNoSorted.sort,
+            fullWidth = buttonNoSorted.fullWidth,
+            rowHeight = buttonNoSorted.rowHeight,
+            spacing = buttonNoSorted.spacing,
         )
-        .mapIndexed { rowIdx, buttonsNoSorted ->
-            buttonsNoSorted.map { buttonNoSorted ->
-                HomeButtonUi.build(
-                    type = buttonNoSorted.type,
-                    sort = buttonNoSorted.sort.copy(rowIdx = rowIdx),
-                    fullWidth = buttonNoSorted.fullWidth,
-                    rowHeight = buttonNoSorted.rowHeight,
-                    spacing = buttonNoSorted.spacing,
-                )
-            }
-        }
-        .flatten()
+    }.toMutableList()
+
+    // Place invalid-position buttons at full width in new rows
+    buttonsNoSortedWithInvalidPosition.forEach { buttonNoSorted ->
+        val maxRow = (result.maxOfOrNull { it.sort.rowIdx + it.sort.height } ?: 0)
+        result.add(
+            HomeButtonUi.build(
+                type = buttonNoSorted.type,
+                sort = buttonNoSorted.sort.copy(
+                    rowIdx = maxRow,
+                    cellIdx = 0,
+                    size = homeButtonsCellsCount,
+                    height = 1,
+                ),
+                fullWidth = buttonNoSorted.fullWidth,
+                rowHeight = buttonNoSorted.rowHeight,
+                spacing = buttonNoSorted.spacing,
+            )
+        )
+    }
+
+    return result
 }

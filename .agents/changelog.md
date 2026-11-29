@@ -83,3 +83,15 @@ demo data, Apple targets. Build passes both flavors. See `removed.md` for full l
 ## 2026-11-15 — `work` — Stats layout follow-up
 - Centered and aligned history timestamps, reduced row height, reserved space for the bottom controls, expanded tab/filter touch targets, and repaired single tap handling. Recorded the touch-target layout rule in `ui.md`.
 - Follow-up: fixed the history row to full width with constant time and duration columns; kept both labels on one line so every translucent bar has the same width and alignment.
+
+## 2026-11-15 — `work` — Home activity vertical sizing
+- Ported the tile height data model, rendering, overlap checks, and vertical resize handle from upstream commit `976fdb8`, while preserving this fork's home UI styles and excluding unrelated bundled features.
+
+## 2026-11-27 — `work` — Stats presets and calendar reuse
+- Made range selection state update on touch-down, canceled stale range calculations, and grouped interval rows once for linear-time day chart building. Replaced the stats-only range calendar with the task/events month grid, extended to the tracked history and selectable ranges. Build could not complete because the configured SDK path is missing and the available SDK has no Android 37 platform.
+
+## 2026-11-28 — `work` — Continuous duration timeline
+- Replaced split-by-day history rows with unique continuous entries scaled to a 12-hour viewport; added monospaced compact time/duration columns, entry-boundary fling snapping, history-preserving refreshes, and one-shot date jumps. Build validation is blocked by the missing Android 37 SDK platform in the available SDK installation.
+
+## 2026-11-29 — `work` — Android SDK build setup
+- Installed Android SDK Platform 37.0 and Build Tools 36.0.0 under `/home/ovid/Android/Sdk`, updated the ignored local SDK path, fixed the missing calendar year-span variable surfaced by compilation, and verified `:android:assembleDebug --offline`.

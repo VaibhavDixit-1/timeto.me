@@ -112,21 +112,28 @@ class HomeSettingsButtonsVm(
         if ((nearestButtonUi.sort.cellIdx + buttonUi.sort.size) > homeButtonsCellsCount)
             return emptyList()
 
-        val usedCellIds: List<Int> = buttonsData.dataButtonsUi
+        // Build occupied cells excluding this button, accounting for multi-row
+        val usedCells: Set<String> = buttonsData.dataButtonsUi
             .filter { it.id != buttonUi.id }
-            .filter { it.sort.rowIdx == nearestButtonUi.sort.rowIdx }
-            .map { it.sort.cellIdx until (it.sort.cellIdx + it.sort.size) }
-            .flatten()
+            .flatMap { btn ->
+                (btn.sort.rowIdx until (btn.sort.rowIdx + btn.sort.height)).flatMap { r ->
+                    (btn.sort.cellIdx until (btn.sort.cellIdx + btn.sort.size)).map { c -> "$r:$c" }
+                }
+            }.toSet()
 
-        val hoverCellIds: IntRange =
-            (nearestButtonUi.sort.cellIdx until (nearestButtonUi.sort.cellIdx + buttonUi.sort.size))
+        // Check all cells this button would occupy at the new position
+        val hoverCells = mutableSetOf<String>()
+        for (r in nearestButtonUi.sort.rowIdx until (nearestButtonUi.sort.rowIdx + buttonUi.sort.height)) {
+            for (c in nearestButtonUi.sort.cellIdx until (nearestButtonUi.sort.cellIdx + buttonUi.sort.size)) {
+                hoverCells.add("$r:$c")
+            }
+        }
 
-        if (usedCellIds.intersect(hoverCellIds).isNotEmpty())
+        if (usedCells.intersect(hoverCells).isNotEmpty())
             return emptyList()
 
         val hoverButtonsUi = buttonsData.emptyButtonsUi
-            .filter { it.sort.rowIdx == nearestButtonUi.sort.rowIdx }
-            .filter { it.sort.cellIdx in hoverCellIds }
+            .filter { "${it.sort.rowIdx}:${it.sort.cellIdx}" in hoverCells }
             .map { it.copy(colorRgba = hoverButtonBgColorRgba) }
 
         return hoverButtonsUi
@@ -163,11 +170,14 @@ class HomeSettingsButtonsVm(
         val rowIdx: Int = buttonUi.sort.rowIdx
         val buttonsData: ButtonsData = state.value.buttonsData
 
-        val usedCellIds: List<Int> = buttonsData.dataButtonsUi
+        // Build occupied cells excluding this button, accounting for multi-row
+        val usedCells: Set<String> = buttonsData.dataButtonsUi
             .filter { it.id != buttonUi.id }
-            .filter { it.sort.rowIdx == rowIdx }
-            .map { it.sort.cellIdx until (it.sort.cellIdx + it.sort.size) }
-            .flatten()
+            .flatMap { btn ->
+                (btn.sort.rowIdx until (btn.sort.rowIdx + btn.sort.height)).flatMap { r ->
+                    (btn.sort.cellIdx until (btn.sort.cellIdx + btn.sort.size)).map { c -> "$r:$c" }
+                }
+            }.toSet()
 
         val nearestLeftEmptyButtonUi: ButtonUi = buttonsData.emptyButtonsUi.minBy { emptyButtonUi ->
             (emptyButtonUi.offsetX - (buttonUi.offsetX - left)).absoluteValue
@@ -177,15 +187,23 @@ class HomeSettingsButtonsVm(
             (emptyButtonUi.offsetX - (buttonUi.offsetX + buttonUi.fullWidth - buttonUi.cellWidth + right)).absoluteValue
         }
 
-        val hoverCellIds: IntRange =
+        val hoverCellRange: IntRange =
             (nearestLeftEmptyButtonUi.sort.cellIdx..nearestRightEmptyButtonUi.sort.cellIdx)
 
-        if (usedCellIds.intersect(hoverCellIds).isNotEmpty())
+        // Check across all rows this button spans
+        val hoverCells = mutableSetOf<String>()
+        for (r in rowIdx until (rowIdx + buttonUi.sort.height)) {
+            for (c in hoverCellRange) {
+                hoverCells.add("$r:$c")
+            }
+        }
+
+        if (usedCells.intersect(hoverCells).isNotEmpty())
             return emptyList()
 
         val hoverButtonsUi = buttonsData.emptyButtonsUi
             .filter { it.sort.rowIdx == rowIdx }
-            .filter { it.sort.cellIdx in hoverCellIds }
+            .filter { it.sort.cellIdx in hoverCellRange }
             .map { it.copy(colorRgba = hoverButtonBgColorRgba) }
 
         return hoverButtonsUi
@@ -243,6 +261,70 @@ class HomeSettingsButtonsVm(
         if (type is HomeSettingsButtonType.Activity) launchExIo {
             type.activityDb.updateHomeButtonSort(newSort)
         }
+    }
+
+    // Vertical resize
+
+    fun getHoverButtonsUiOnVerticalResize(
+        buttonUi: ButtonUi,
+        bottomOffset: Float,
+    ): List<ButtonUi> {
+        val buttonsData: ButtonsData = state.value.buttonsData
+
+        // Calculate new height from offset
+        val newHeight: Int = ((buttonUi.sort.height * rowHeight + bottomOffset) / rowHeight)
+            .toInt()
+            .coerceIn(1, HomeButtonSort.maxHeight)
+
+        if (newHeight == buttonUi.sort.height)
+            return emptyList()
+
+        // Build occupied cells excluding this button
+        val usedCells: Set<String> = buttonsData.dataButtonsUi
+            .filter { it.id != buttonUi.id }
+            .flatMap { btn ->
+                (btn.sort.rowIdx until (btn.sort.rowIdx + btn.sort.height)).flatMap { r ->
+                    (btn.sort.cellIdx until (btn.sort.cellIdx + btn.sort.size)).map { c -> "$r:$c" }
+                }
+            }.toSet()
+
+        // Check if new rows are free
+        val hoverCells = mutableSetOf<String>()
+        for (r in buttonUi.sort.rowIdx until (buttonUi.sort.rowIdx + newHeight)) {
+            for (c in buttonUi.sort.cellIdx until (buttonUi.sort.cellIdx + buttonUi.sort.size)) {
+                hoverCells.add("$r:$c")
+            }
+        }
+
+        if (usedCells.intersect(hoverCells).isNotEmpty())
+            return emptyList()
+
+        // Highlight the cells of the new rows only
+        val hoverButtonsUi = buttonsData.emptyButtonsUi
+            .filter { "${it.sort.rowIdx}:${it.sort.cellIdx}" in hoverCells }
+            .map { it.copy(colorRgba = hoverButtonBgColorRgba) }
+
+        return hoverButtonsUi
+    }
+
+    fun onButtonVerticalResizeEnd(
+        buttonUi: ButtonUi,
+        bottomOffset: Float,
+    ): Boolean {
+        val newHeight: Int = ((buttonUi.sort.height * rowHeight + bottomOffset) / rowHeight)
+            .toInt()
+            .coerceIn(1, HomeButtonSort.maxHeight)
+
+        if (newHeight == buttonUi.sort.height)
+            return false
+
+        val hoverButtonsUi = getHoverButtonsUiOnVerticalResize(buttonUi, bottomOffset)
+        if (hoverButtonsUi.isEmpty() && newHeight > buttonUi.sort.height)
+            return false
+
+        val newSort: HomeButtonSort = buttonUi.sort.copy(height = newHeight)
+        updateSort(buttonUi, newSort)
+        return true
     }
 
     ///
