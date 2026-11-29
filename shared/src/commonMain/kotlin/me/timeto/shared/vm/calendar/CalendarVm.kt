@@ -49,6 +49,7 @@ class CalendarVm(
         ) { eventsDb, repeatingsDb ->
 
             // todo lazy loading
+            val calendarYears = 2
             val todayTime = UnixTime()
             val today: Int = todayTime.localDay
 
